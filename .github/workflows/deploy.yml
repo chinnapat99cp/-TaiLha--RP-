@@ -20,14 +20,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm install
+        run: bun install
       - name: Build
-        run: npx vite build --base=/${{ github.event.repository.name }}/
+        run: bunx vite build --base=/${{ github.event.repository.name }}/
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
