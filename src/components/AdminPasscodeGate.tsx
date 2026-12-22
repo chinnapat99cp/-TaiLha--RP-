@@ -57,7 +57,7 @@ export const AdminPasscodeGate: React.FC<AdminPasscodeGateProps> = ({
         </p>
       </div>
 
-      {!adminSecurityConfig ? (
+      {!adminSecurityConfig?.configured ? (
         <div className="p-gutter-lg rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-md text-center">
           <p className="font-title text-title-md text-light-on-secondary-container">
             เจ้าของระบบยังไม่ได้ตั้งค่ารหัสยืนยันผู้ดูแล

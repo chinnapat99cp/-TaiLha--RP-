@@ -28,7 +28,7 @@ import {
 import {
   formatRemainingCooldown,
   getCooldownStatus,
-} from '../lib/firestoreService';
+} from '../lib/apiClient';
 import {
   DEFAULT_GAS_EXEC_URL,
   fetchQuestionsFromExternalUrl,
@@ -153,6 +153,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
       return (
         c.characterName.toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
+        (c.discordUsername ?? '').toLowerCase().includes(q) ||
         c.rankTitle.toLowerCase().includes(q)
       );
     });
@@ -210,6 +211,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
       (c) =>
         c.characterName.toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
+        (c.discordUsername ?? '').toLowerCase().includes(q) ||
         c.rankTitle.toLowerCase().includes(q)
     );
   }, [candidates, candidateSearch]);
@@ -573,7 +575,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 ยังไม่มีผู้เข้าสอบลงทะเบียน
               </p>
               <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                เมื่อผู้เข้าสอบล็อกอินด้วยอีเมลและบันทึกข้อมูลลงทะเบียน รายชื่อจะปรากฏที่นี่โดยอัตโนมัติ
+                เมื่อผู้เข้าสอบล็อกอินด้วยบัญชี Discord รายชื่อจะปรากฏที่นี่โดยอัตโนมัติ
               </p>
             </div>
           ) : (
@@ -590,27 +592,45 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     className="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-md"
                   >
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-gutter-md">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex flex-wrap items-center gap-gutter-sm">
-                          <h3 className="font-headline text-title-md text-light-on-surface">
-                            {cand.characterName}
-                          </h3>
-                          <span className="font-label text-label-sm text-light-on-surface-variant">
-                            · {cand.rankTitle || 'เจ้าหน้าที่ฝึกหัด'}
-                          </span>
-                          <span
-                            className={`font-label text-label-sm font-semibold ${
-                              cand.hasPassed ? 'text-success' : 'text-light-on-surface-variant'
-                            }`}
-                          >
-                            · {cand.hasPassed ? 'ผ่านเกณฑ์แล้ว' : 'ยังไม่ผ่านเกณฑ์'}
-                          </span>
-                        </div>
+                      <div className="flex items-start gap-gutter-sm">
+                        {cand.discordAvatarUrl && (
+                          <img
+                            src={cand.discordAvatarUrl}
+                            alt=""
+                            className="w-10 h-10 rounded-full border border-bronze-gold object-cover shrink-0 mt-0.5"
+                          />
+                        )}
+                        <div className="flex flex-col gap-1">
+                          <div className="flex flex-wrap items-center gap-gutter-sm">
+                            <h3 className="font-headline text-title-md text-light-on-surface">
+                              {cand.characterName}
+                            </h3>
+                            {cand.discordUsername && (
+                              <span className="font-mono text-label-sm text-light-secondary">
+                                @{cand.discordUsername}
+                              </span>
+                            )}
+                            <span className="font-label text-label-sm text-light-on-surface-variant">
+                              · {cand.rankTitle || 'สมาชิก'}
+                            </span>
+                            <span
+                              className={`font-label text-label-sm font-semibold ${
+                                cand.hasPassed ? 'text-success' : 'text-light-on-surface-variant'
+                              }`}
+                            >
+                              · {cand.hasPassed ? 'ผ่านเกณฑ์แล้ว' : 'ยังไม่ผ่านเกณฑ์'}
+                            </span>
+                          </div>
 
-                        <p className="font-body text-body-md text-light-on-surface-variant">
-                          อีเมล: <span className="text-light-on-surface">{cand.email}</span> · ลงทะเบียน:{' '}
-                          {formatThaiDate(cand.registeredAtMs)}
-                        </p>
+                          <p className="font-body text-body-md text-light-on-surface-variant">
+                            Discord ID: <span className="font-mono text-light-on-surface">{cand.discordId || cand.uid}</span>
+                            {cand.email ? (
+                              <>
+                                {' '}· อีเมล: <span className="text-light-on-surface">{cand.email}</span>
+                              </>
+                            ) : null}{' '}
+                            · ลงทะเบียน: {formatThaiDate(cand.registeredAtMs)}
+                          </p>
 
                         <p className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
                           สอบแล้ว {cand.totalAttempts} ครั้ง · คะแนนสูงสุด {cand.bestScore} ·{' '}
@@ -626,7 +646,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
                               ({cd.eligibleAtMs ? formatThaiDate(cd.eligibleAtMs) : ''})
                             </span>
                           )}
-                        </p>
+                          </p>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-gutter-xs shrink-0">
@@ -1198,7 +1219,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 ส่วนสงวนเฉพาะยศเจ้าของระบบ ({OWNER_EMAIL})
               </span>
               <span className="font-body text-body-md">
-                อีเมลอื่นทุกบัญชีที่สมัครเข้ามาจะเป็นสมาชิกเท่านั้น เจ้าของสามารถเลือกแต่งตั้งสมาชิกที่ล็อกอินแล้วเป็นผู้ดูแล และกำหนดรหัสยืนยันลับที่มีเฉพาะเจ้าของและผู้ดูแลเท่านั้นที่ทราบ
+                บัญชี Discord อื่นทุกบัญชีที่เชื่อมต่อเข้ามาจะเป็นสมาชิกเท่านั้น เจ้าของสามารถเลือกแต่งตั้งสมาชิกที่ล็อกอินแล้วเป็นผู้ดูแล และกำหนดรหัสยืนยันลับที่มีเฉพาะเจ้าของและผู้ดูแลเท่านั้นที่ทราบ
               </span>
             </div>
           </div>
@@ -1218,23 +1239,23 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
               <span
                 className={`font-label text-label-sm font-semibold ${
-                  adminSecurityConfig ? 'text-success' : 'text-light-tertiary'
+                  adminSecurityConfig?.configured ? 'text-success' : 'text-light-tertiary'
                 }`}
               >
-                {adminSecurityConfig
-                  ? `ตั้งค่าแล้ว (รุ่นที่ ${adminSecurityConfig.version} · อัปเดต ${formatThaiDate(adminSecurityConfig.updatedAtMs)})`
+                {adminSecurityConfig?.configured
+                  ? `ตั้งค่าแล้ว (รุ่นที่ ${adminSecurityConfig.version} · อัปเดต ${adminSecurityConfig.updatedAtMs ? formatThaiDate(adminSecurityConfig.updatedAtMs) : ''})`
                   : 'ยังไม่ได้ตั้งค่ารหัสยืนยัน'}
               </span>
             </div>
 
             <p className="font-body text-body-md text-light-on-surface-variant">
-              รหัสยืนยันนี้จะถูกเข้ารหัสแบบ SHA-256 ก่อนบันทึกในฐานข้อมูล สมาชิกทั่วไปไม่สามารถอ่านได้ ผู้ดูแลที่ได้รับเลือกทุกคนต้องกรอกรหัสนี้ให้ถูกต้องจึงจะเข้าแผงผู้ดูแลได้ (หากเปลี่ยนรหัสใหม่ ผู้ดูแลจะต้องยืนยันด้วยรหัสใหม่ในรอบถัดไป)
+              รหัสยืนยันนี้จะถูกเข้ารหัสแบบ scrypt และตรวจสอบฝั่งเซิร์ฟเวอร์เท่านั้น สมาชิกทั่วไปไม่สามารถอ่านได้ ผู้ดูแลที่ได้รับเลือกทุกคนต้องกรอกรหัสนี้ให้ถูกต้องจึงจะเข้าแผงผู้ดูแลได้ (หากเปลี่ยนรหัสใหม่ ผู้ดูแลจะต้องยืนยันด้วยรหัสใหม่ในรอบถัดไป)
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm text-light-on-surface">
-                  {adminSecurityConfig ? 'รหัสยืนยันผู้ดูแลใหม่' : 'ตั้งรหัสยืนยันผู้ดูแล'}
+                  {adminSecurityConfig?.configured ? 'รหัสยืนยันผู้ดูแลใหม่' : 'ตั้งรหัสยืนยันผู้ดูแล'}
                 </span>
                 <div className="relative flex items-center">
                   <input
@@ -1300,7 +1321,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 <span>
                   {codeSaving
                     ? 'กำลังบันทึก...'
-                    : adminSecurityConfig
+                    : adminSecurityConfig?.configured
                       ? 'เปลี่ยนรหัสยืนยันผู้ดูแล'
                       : 'บันทึกรหัสยืนยันผู้ดูแล'}
                 </span>
@@ -1339,7 +1360,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   ยังไม่มีสมาชิกที่ล็อกอินเข้ามาในระบบ
                 </p>
                 <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                  เมื่อมีผู้ใช้ล็อกอินด้วยอีเมล Gmail เข้ามา รายชื่อจะปรากฏที่นี่โดยอัตโนมัติในฐานะสมาชิก เพื่อให้เจ้าของเลือกแต่งตั้งเป็นผู้ดูแลได้
+                  เมื่อมีผู้ใช้ล็อกอินด้วยบัญชี Discord เข้ามา รายชื่อจะปรากฏที่นี่โดยอัตโนมัติในฐานะสมาชิก เพื่อให้เจ้าของเลือกแต่งตั้งเป็นผู้ดูแลได้
                 </p>
               </div>
             ) : (
@@ -1352,23 +1373,42 @@ export const AdminView: React.FC<AdminViewProps> = ({
                       key={member.uid}
                       className="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm"
                     >
-                      <div className="flex flex-col gap-0.5">
-                        <div className="flex flex-wrap items-center gap-gutter-xs">
-                          <span className="font-headline text-title-md text-light-on-surface">
-                            {member.characterName}
-                          </span>
-                          <span
-                            className={`font-label text-label-sm font-semibold ${
-                              isAppointed ? 'text-success' : 'text-light-on-surface-variant'
-                            }`}
-                          >
-                            · {isAppointed ? 'ผู้ดูแลระบบ (ได้รับเลือกแล้ว)' : 'สมาชิกทั่วไป'}
-                          </span>
+                      <div className="flex items-center gap-gutter-sm">
+                        {member.discordAvatarUrl && (
+                          <img
+                            src={member.discordAvatarUrl}
+                            alt=""
+                            className="w-9 h-9 rounded-full border border-bronze-gold object-cover shrink-0"
+                          />
+                        )}
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex flex-wrap items-center gap-gutter-xs">
+                            <span className="font-headline text-title-md text-light-on-surface">
+                              {member.characterName}
+                            </span>
+                            {member.discordUsername && (
+                              <span className="font-mono text-label-sm text-light-secondary">
+                                @{member.discordUsername}
+                              </span>
+                            )}
+                            <span
+                              className={`font-label text-label-sm font-semibold ${
+                                isAppointed ? 'text-success' : 'text-light-on-surface-variant'
+                              }`}
+                            >
+                              · {isAppointed ? 'ผู้ดูแลระบบ (ได้รับเลือกแล้ว)' : 'สมาชิกทั่วไป'}
+                            </span>
+                          </div>
+                          <p className="font-body text-body-md text-light-on-surface-variant">
+                            Discord ID: <span className="font-mono text-light-on-surface">{member.discordId || member.uid}</span>
+                            {member.email ? (
+                              <>
+                                {' '}· อีเมล: <span className="text-light-on-surface">{member.email}</span>
+                              </>
+                            ) : null}{' '}
+                            · เข้าระบบเมื่อ {formatThaiDate(member.registeredAtMs)}
+                          </p>
                         </div>
-                        <p className="font-body text-body-md text-light-on-surface-variant">
-                          อีเมล: <span className="text-light-on-surface">{member.email}</span> · เข้าระบบเมื่อ{' '}
-                          {formatThaiDate(member.registeredAtMs)}
-                        </p>
                       </div>
 
                       <div className="flex items-center gap-gutter-xs shrink-0">

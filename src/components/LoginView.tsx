@@ -1,11 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  sendEmailVerification,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  User as FirebaseUser,
-} from 'firebase/auth';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Award,
   ClipboardList,
@@ -17,14 +10,19 @@ import {
   KeyRound,
   Lock,
   LogIn,
-  Mail,
   RefreshCw,
   Shield,
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { auth, googleProvider } from '../firebase';
-import { formatRemainingCooldown, getCooldownStatus } from '../lib/firestoreService';
+import {
+  completeDiscordOAuthApi,
+  fetchAuthStatus,
+  fetchDiscordAuthUrl,
+  formatRemainingCooldown,
+  getCooldownStatus,
+} from '../lib/apiClient';
+import { isTrustedOAuthOrigin } from '../lib/oauthOrigin';
 import {
   AdminRegistration,
   AdminSecurityConfig,
@@ -37,17 +35,18 @@ import { AcademyEmblem } from './AcademyArtwork';
 interface LoginViewProps {
   totalQuestions: number;
   passThreshold: number;
-  firebaseUser: FirebaseUser | null;
+  discordConfigured: boolean;
   session: SessionState | null;
   candidateProfile: CandidateProfile | null;
   myAdminReg: AdminRegistration | null;
   myAttemptCount: number;
   adminSecurityConfig: AdminSecurityConfig | null;
   isAdminPasscodeVerified: boolean;
+  onAuthCompleted: () => Promise<void>;
+  onSyncDiscord: () => Promise<void>;
   onVerifyAdminPasscode: (code: string) => Promise<{ ok: boolean; error?: string }>;
   onSaveCandidateProfile: (characterName: string, rankTitle: string) => Promise<void>;
   onSubmitAdminReg: (displayName: string, positionTitle: string, note: string) => Promise<void>;
-  onRefreshVerification: () => Promise<void>;
   onGoToWelcome: () => void;
   onGoToExam: () => void;
   onGoToAdmin: () => void;
@@ -55,50 +54,32 @@ interface LoginViewProps {
   onViewLatestResult: () => void;
 }
 
-function mapAuthError(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: string }).code)
-      : '';
-
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-    return 'ปิดหน้าต่างเข้าสู่ระบบก่อนเสร็จสิ้น กรุณาลองใหม่อีกครั้ง';
-  }
-  if (code === 'auth/popup-blocked') {
-    return 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาตป๊อปอัปสำหรับเว็บนี้';
-  }
-  if (code === 'auth/operation-not-allowed') {
-    return 'ระบบ Email/Password ยังไม่ได้เปิดใช้งานใน Firebase Console กรุณาเข้าสู่ระบบด้วยปุ่ม "เข้าสู่ระบบด้วยอีเมล Google" ด้านบน (พร้อมใช้งานทันที)';
-  }
-  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-    return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
-  }
-  if (code === 'auth/email-already-in-use') {
-    return 'อีเมลนี้ถูกลงทะเบียนไว้แล้ว กรุณาเปลี่ยนไปใช้โหมด "เข้าสู่ระบบด้วยอีเมล"';
-  }
-  if (code === 'auth/weak-password') {
-    return 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร';
-  }
-  if (code === 'auth/invalid-email') {
-    return 'รูปแบบอีเมลไม่ถูกต้อง';
-  }
-  return err instanceof Error ? err.message : 'ไม่สามารถเข้าสู่ระบบได้ กรุณาลองใหม่';
-}
+const DiscordMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    className={className}
+  >
+    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+  </svg>
+);
 
 export const LoginView: React.FC<LoginViewProps> = ({
   totalQuestions,
   passThreshold,
-  firebaseUser,
+  discordConfigured,
   session,
   candidateProfile,
   myAdminReg,
   myAttemptCount,
   adminSecurityConfig,
   isAdminPasscodeVerified,
+  onAuthCompleted,
+  onSyncDiscord,
   onVerifyAdminPasscode,
   onSaveCandidateProfile,
   onSubmitAdminReg,
-  onRefreshVerification,
   onGoToWelcome,
   onGoToExam,
   onGoToAdmin,
@@ -108,13 +89,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [roleTab, setRoleTab] = useState<'candidate' | 'admin'>(
     session?.role === 'admin' || session?.role === 'owner' ? 'admin' : 'candidate'
   );
-  const [emailMode, setEmailMode] = useState<'signin' | 'signup'>('signin');
-  const [emailInput, setEmailInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [authInfo, setAuthInfo] = useState('');
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [isSyncingProfile, setIsSyncingProfile] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+
+  const popupRef = useRef<Window | null>(null);
+  const pollTimerRef = useRef<number | null>(null);
+  const pendingOAuthRef = useRef<{ state: string; bindingNonce: string } | null>(null);
 
   // Candidate registration fields
   const [charName, setCharName] = useState(candidateProfile?.characterName ?? '');
@@ -137,73 +119,142 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [adminSaving, setAdminSaving] = useState(false);
   const [adminMessage, setAdminMessage] = useState('');
 
+  const stopPolling = () => {
+    if (pollTimerRef.current !== null) {
+      window.clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (!isTrustedOAuthOrigin(event.origin)) return;
+      if (!popupRef.current || event.source !== popupRef.current) return;
+      const data = event.data as {
+        type?: string;
+        error?: string;
+        claimId?: string;
+        state?: string;
+      } | null;
+
+      if (data?.type === 'OAUTH_AUTH_CLAIM' && data.claimId && data.state) {
+        stopPolling();
+        popupRef.current = null;
+        const pending = pendingOAuthRef.current;
+        pendingOAuthRef.current = null;
+
+        if (!pending || pending.state !== data.state) {
+          setIsConnecting(false);
+          setAuthError('การยืนยันตัวตนไม่ตรงกับเซสชันปัจจุบัน กรุณาลองใหม่อีกครั้ง');
+          return;
+        }
+
+        void (async () => {
+          try {
+            await completeDiscordOAuthApi({
+              claimId: data.claimId!,
+              state: data.state!,
+              bindingNonce: pending.bindingNonce,
+            });
+            setAuthError('');
+            await onAuthCompleted();
+          } catch (err) {
+            setAuthError(
+              err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อบัญชี Discord ได้'
+            );
+          } finally {
+            setIsConnecting(false);
+          }
+        })();
+      } else if (data?.type === 'OAUTH_AUTH_SUCCESS') {
+        stopPolling();
+        popupRef.current = null;
+        pendingOAuthRef.current = null;
+        setIsConnecting(false);
+        setAuthError('');
+        void onAuthCompleted();
+      } else if (data?.type === 'OAUTH_AUTH_ERROR') {
+        stopPolling();
+        popupRef.current = null;
+        pendingOAuthRef.current = null;
+        setIsConnecting(false);
+        setAuthError(data.error || 'ไม่สามารถเชื่อมต่อบัญชี Discord ได้');
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      stopPolling();
+    };
+  }, [onAuthCompleted]);
+
   useEffect(() => {
     if (candidateProfile) {
       setCharName(candidateProfile.characterName);
-      setRankTitle(candidateProfile.rankTitle || 'เจ้าหน้าที่ฝึกหัด');
-    } else if (firebaseUser?.displayName && !charName) {
-      setCharName(firebaseUser.displayName);
+      setRankTitle(candidateProfile.rankTitle || 'สมาชิก');
+    } else if (session && !charName) {
+      setCharName(session.discordGlobalName || session.discordUsername);
     }
-  }, [candidateProfile, firebaseUser]);
+  }, [candidateProfile, session]);
 
   useEffect(() => {
     if (myAdminReg) {
       setAdminDisplayName(myAdminReg.displayName);
       setAdminPosition(myAdminReg.positionTitle);
       setAdminNote(myAdminReg.note);
-    } else if (firebaseUser?.displayName && !adminDisplayName) {
-      setAdminDisplayName(firebaseUser.displayName);
+    } else if (session && !adminDisplayName) {
+      setAdminDisplayName(session.discordGlobalName || session.discordUsername);
     }
-  }, [myAdminReg, firebaseUser]);
+  }, [myAdminReg, session]);
 
-  const handleGoogleSignIn = async () => {
+  const handleDiscordConnect = async () => {
     setAuthError('');
-    setAuthInfo('');
-    setIsAuthenticating(true);
+    setIsConnecting(true);
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      setAuthError(mapAuthError(err));
-    } finally {
-      setIsAuthenticating(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = emailInput.trim();
-    if (!cleanEmail || !passwordInput) {
-      setAuthError('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
-      return;
-    }
-
-    setAuthError('');
-    setAuthInfo('');
-    setIsAuthenticating(true);
-    try {
-      if (emailMode === 'signup') {
-        const cred = await createUserWithEmailAndPassword(auth, cleanEmail, passwordInput);
-        await sendEmailVerification(cred.user);
-        setAuthInfo('สร้างบัญชีสำเร็จและส่งลิงก์ยืนยันไปยังอีเมลของท่านแล้ว กรุณายืนยันอีเมลก่อนเข้าใช้งาน');
-      } else {
-        await signInWithEmailAndPassword(auth, cleanEmail, passwordInput);
+      const { url, state, bindingNonce } = await fetchDiscordAuthUrl();
+      pendingOAuthRef.current = { state, bindingNonce };
+      // Open Discord's authorization URL directly in a popup (never a container route)
+      const popup = window.open(url, 'discord_oauth_popup', 'width=560,height=720');
+      if (!popup) {
+        pendingOAuthRef.current = null;
+        setIsConnecting(false);
+        setAuthError('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาตป๊อปอัปสำหรับเว็บนี้แล้วลองใหม่อีกครั้ง');
+        return;
       }
-      setPasswordInput('');
+
+      popupRef.current = popup;
+      stopPolling();
+      pollTimerRef.current = window.setInterval(async () => {
+        if (!popup.closed) return;
+        stopPolling();
+        popupRef.current = null;
+        setIsConnecting(false);
+        try {
+          const status = await fetchAuthStatus();
+          if (status.connected) {
+            await onAuthCompleted();
+          }
+        } catch {
+          // Ignore transient status check errors on manual close
+        }
+      }, 500);
     } catch (err) {
-      setAuthError(mapAuthError(err));
-    } finally {
-      setIsAuthenticating(false);
+      setIsConnecting(false);
+      setAuthError(err instanceof Error ? err.message : 'ไม่สามารถเริ่มการเชื่อมต่อ Discord ได้');
     }
   };
 
-  const handleResendVerification = async () => {
-    if (!firebaseUser) return;
-    setAuthError('');
+  const handleSyncClick = async () => {
+    setIsSyncingProfile(true);
+    setSyncMessage('');
     try {
-      await sendEmailVerification(firebaseUser);
-      setAuthInfo('ส่งลิงก์ยืนยันอีเมลอีกครั้งแล้ว กรุณาตรวจสอบกล่องจดหมายของท่าน');
+      await onSyncDiscord();
+      setSyncMessage('ซิงค์ชื่อ รูปโปรไฟล์ และอีเมลจากบัญชี Discord ล่าสุดแล้ว');
     } catch (err) {
-      setAuthError(mapAuthError(err));
+      setSyncMessage(err instanceof Error ? err.message : 'ไม่สามารถซิงค์ข้อมูลจาก Discord ได้');
+    } finally {
+      setIsSyncingProfile(false);
     }
   };
 
@@ -216,7 +267,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     setProfileSaving(true);
     setProfileMessage('');
     try {
-      await onSaveCandidateProfile(charName.trim(), rankTitle.trim() || 'เจ้าหน้าที่ฝึกหัด');
+      await onSaveCandidateProfile(charName.trim(), rankTitle.trim() || 'สมาชิก');
       setProfileMessage('บันทึกข้อมูลลงทะเบียนผู้เข้าสอบเรียบร้อยแล้ว');
     } catch (err) {
       setProfileMessage(err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้');
@@ -267,6 +318,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const cooldown = getCooldownStatus(candidateProfile);
   const isOwner = session?.role === 'owner';
   const isAppointedAdmin = session?.role === 'admin';
+  const callbackPreviewUrl = `${window.location.origin}/auth/callback`;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
@@ -283,197 +335,141 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
         <div className="w-full pt-gutter-sm border-t border-bronze-gold flex flex-col gap-1.5 text-left">
           <div className="flex items-center gap-gutter-xs text-light-secondary-container">
-            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="font-label text-label-sm">ยืนยันตัวตนด้วยอีเมลเพื่อบันทึกประวัติการสอบ</span>
+            <DiscordMark className="w-4 h-4 shrink-0" />
+            <span className="font-label text-label-sm">ลงทะเบียนและซิงค์โปรไฟล์ด้วยบัญชี Discord</span>
           </div>
           <div className="flex items-center gap-gutter-xs text-light-secondary-container">
             <Shield className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="font-label text-label-sm">แยกสิทธิ์ผู้เข้าสอบ ผู้ดูแล และเจ้าของระบบ</span>
+            <span className="font-label text-label-sm">แยกสิทธิ์สมาชิก ผู้ดูแล และเจ้าของระบบ</span>
           </div>
         </div>
       </aside>
 
-      {/* Right Column: Auth & Role Panels */}
+      {/* Right Column: Discord OAuth & Role Panels */}
       <section className="md:col-span-7 flex flex-col gap-gutter-lg">
-        {/* Step 1: Email Authentication Box (when signed out OR unverified) */}
-        {!firebaseUser ? (
+        {!session ? (
           <div className="flex flex-col gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <h2 className="font-headline text-headline-md text-light-on-surface">
-                เข้าสู่ระบบด้วยอีเมลสำนักศึกษาหลวง
+                เข้าสู่ระบบและซิงค์ด้วยบัญชี Discord
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                ล็อกอินด้วยอีเมลเพื่อจดจำข้อมูลลงทะเบียน ประวัติการสอบ และสิทธิ์การเข้าสอบรอบถัดไปของท่าน
+                เชื่อมต่อบัญชี Discord เพื่อลงทะเบียนเป็นสมาชิก ซิงค์ชื่อผู้ใช้ รูปโปรไฟล์ ประวัติการสอบ และสิทธิ์การเข้าสอบรอบถัดไปของท่านโดยอัตโนมัติ
               </p>
             </div>
 
-            {/* Instant Google Email Login */}
             <button
               type="button"
-              disabled={isAuthenticating}
-              onClick={handleGoogleSignIn}
+              disabled={isConnecting}
+              onClick={() => void handleDiscordConnect()}
               className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze-gold disabled:opacity-60 cursor-pointer"
             >
-              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{isAuthenticating ? 'กำลังเชื่อมต่อ...' : 'เข้าสู่ระบบด้วยอีเมล Google'}</span>
+              <DiscordMark className="w-5 h-5 shrink-0" />
+              <span>
+                {isConnecting
+                  ? 'กำลังเปิดหน้าต่างยืนยันตัวตน Discord...'
+                  : 'เข้าสู่ระบบด้วยบัญชี Discord'}
+              </span>
             </button>
 
-            <div className="flex items-center gap-gutter-sm text-light-on-surface-variant">
-              <div className="h-px flex-1 bg-light-outline-variant" />
-              <span className="font-label text-label-sm">หรือใช้อีเมลและรหัสผ่าน</span>
-              <div className="h-px flex-1 bg-light-outline-variant" />
-            </div>
-
-            <form onSubmit={handleEmailAuth} className="flex flex-col gap-gutter-sm" noValidate>
-              <div className="grid grid-cols-2 gap-1 p-1 rounded bg-light-surface-container border border-light-outline-variant">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmailMode('signin');
-                    setAuthError('');
-                  }}
-                  className={`py-1.5 rounded font-label text-label-sm cursor-pointer ${
-                    emailMode === 'signin'
-                      ? 'bg-light-surface text-light-on-surface font-semibold'
-                      : 'text-light-on-surface-variant'
-                  }`}
-                >
-                  เข้าสู่ระบบด้วยอีเมล
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmailMode('signup');
-                    setAuthError('');
-                  }}
-                  className={`py-1.5 rounded font-label text-label-sm cursor-pointer ${
-                    emailMode === 'signup'
-                      ? 'bg-light-surface text-light-on-surface font-semibold'
-                      : 'text-light-on-surface-variant'
-                  }`}
-                >
-                  สมัครสมาชิกใหม่ด้วยอีเมล
-                </button>
-              </div>
-
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-sm text-light-on-surface">อีเมล</span>
-                <input
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="name@example.com"
-                  autoComplete="email"
-                  className="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-sm text-light-on-surface">รหัสผ่าน</span>
-                <div className="relative flex items-center">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="อย่างน้อย 6 ตัวอักษร"
-                    autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'}
-                    className="w-full pr-11 px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                    className="absolute right-2 p-gutter-xs text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </label>
-
-              {authError && (
-                <div className="p-gutter-sm rounded bg-light-error-container text-light-on-error-container border border-light-error flex items-start gap-gutter-sm">
-                  <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span className="font-body text-body-md">{authError}</span>
-                </div>
-              )}
-
-              {authInfo && (
-                <div className="p-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container border border-bronze-gold font-body text-body-md">
-                  {authInfo}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isAuthenticating}
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline font-label text-label-lg hover:bg-light-surface-container disabled:opacity-60 cursor-pointer"
-              >
-                <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{emailMode === 'signup' ? 'สมัครบัญชีด้วยอีเมล' : 'เข้าสู่ระบบด้วยอีเมล'}</span>
-              </button>
-            </form>
-          </div>
-        ) : !firebaseUser.emailVerified ? (
-          <div className="p-gutter-lg rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-md">
-            <h2 className="font-headline text-headline-md text-light-on-secondary-container">
-              กรุณายืนยันอีเมลก่อนเข้าใช้งาน
-            </h2>
-            <p className="font-body text-body-md text-light-on-secondary-container">
-              ระบบส่งลิงก์ยืนยันไปที่ <strong>{firebaseUser.email}</strong> แล้ว กรุณากดยืนยันในกล่องจดหมาย จากนั้นกดปุ่มตรวจสอบด้านล่าง
-            </p>
-            {authInfo && (
-              <p className="font-label text-label-sm text-success">{authInfo}</p>
-            )}
             {authError && (
-              <p className="font-label text-label-sm text-light-error">{authError}</p>
+              <div
+                role="alert"
+                className="p-gutter-sm rounded bg-light-error-container text-light-on-error-container border border-light-error flex items-start gap-gutter-sm"
+              >
+                <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="font-body text-body-md">{authError}</span>
+              </div>
             )}
-            <div className="flex flex-wrap gap-gutter-sm">
-              <button
-                type="button"
-                onClick={onRefreshVerification}
-                className="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-sm cursor-pointer"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                <span>ตรวจสอบการยืนยันอีเมล</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleResendVerification}
-                className="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline font-label text-label-sm cursor-pointer"
-              >
-                ส่งลิงก์ยืนยันอีกครั้ง
-              </button>
+
+            {!discordConfigured && (
+              <div className="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold text-light-on-secondary-container flex flex-col gap-1.5">
+                <span className="font-title text-title-md">
+                  รอตั้งค่า Discord OAuth Credentials
+                </span>
+                <p className="font-body text-body-md">
+                  เจ้าของแอปกรุณาเพิ่ม <code className="font-mono">DISCORD_CLIENT_ID</code> และ{' '}
+                  <code className="font-mono">DISCORD_CLIENT_SECRET</code> ในเมนู{' '}
+                  <strong>Settings &gt; Secrets</strong> และเพิ่ม Redirect URL นี้ใน Discord Developer Portal:
+                </p>
+                <code className="p-2 rounded bg-light-surface border border-light-outline-variant font-mono text-label-sm break-all text-light-on-surface">
+                  {callbackPreviewUrl}
+                </code>
+              </div>
+            )}
+
+            <div className="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1">
+              <span className="font-label text-label-sm font-semibold text-light-on-surface">
+                หมายเหตุเรื่องสิทธิ์การใช้งาน
+              </span>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                บัญชี Discord ที่เชื่อมต่อเข้ามาใหม่ทุกบัญชีจะได้รับสถานะเป็น <strong>สมาชิก</strong> โดยอัตโนมัติ มีเพียงบัญชีเจ้าของระบบเท่านั้นที่สามารถเลือกแต่งตั้งสมาชิกเป็นผู้ดูแลและกำหนดรหัสยืนยันผู้ดูแลได้
+              </p>
             </div>
           </div>
         ) : (
-          /* Signed-in & Verified: Role Switcher + Candidate / Admin Registration */
+          /* Signed-in with Discord: Profile Sync Card + Role Tabs */
           <>
-            <div className="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col">
-                <span className="font-label text-label-sm text-light-on-surface-variant">
-                  บัญชีที่เข้าสู่ระบบ
-                </span>
-                <span className="font-title text-title-md text-light-on-surface">
-                  {session?.email}
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-light-secondary">
-                {session?.role === 'owner' ? (
-                  <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div className="flex items-center gap-gutter-sm">
+                {session.discordAvatarUrl ? (
+                  <img
+                    src={session.discordAvatarUrl}
+                    alt={`รูปโปรไฟล์ Discord ของ ${session.discordUsername}`}
+                    className="w-11 h-11 rounded-full border border-bronze-gold object-cover shrink-0"
+                  />
                 ) : (
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <div className="w-11 h-11 rounded-full bg-jade-field border border-bronze-gold flex items-center justify-center text-light-secondary-container shrink-0">
+                    <DiscordMark className="w-5 h-5" />
+                  </div>
                 )}
-                {session?.role === 'owner'
-                  ? 'ยศเจ้าของระบบ'
-                  : session?.role === 'admin'
-                    ? 'ผู้ดูแลระบบ (ได้รับเลือกจากเจ้าของ)'
-                    : 'สมาชิก'}
-              </span>
+                <div className="flex flex-col">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-title text-title-md text-light-on-surface">
+                      {session.discordGlobalName || session.discordUsername}
+                    </span>
+                    <span className="font-mono text-label-sm text-light-on-surface-variant">
+                      @{session.discordUsername}
+                    </span>
+                  </div>
+                  <span className="font-label text-label-sm text-light-on-surface-variant">
+                    {session.email || `Discord ID: ${session.discordId}`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <span className="inline-flex items-center gap-1.5 font-label text-label-sm font-semibold text-light-secondary">
+                  {session.role === 'owner' ? (
+                    <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                  {session.role === 'owner'
+                    ? 'ยศเจ้าของระบบ'
+                    : session.role === 'admin'
+                      ? 'ผู้ดูแลระบบ (ได้รับเลือกจากเจ้าของ)'
+                      : 'สมาชิก'}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={isSyncingProfile}
+                  onClick={() => void handleSyncClick()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline bg-light-surface text-light-on-surface font-label text-label-sm hover:border-bronze-gold disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 shrink-0 ${isSyncingProfile ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>ซิงค์กับ Discord</span>
+                </button>
+              </div>
             </div>
+
+            {syncMessage && (
+              <p className="font-label text-label-sm text-success -mt-2">{syncMessage}</p>
+            )}
 
             {/* Role Switcher Tabs */}
             <div
@@ -524,7 +520,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     ลงทะเบียนข้อมูลผู้เข้าสอบขุนนางขั้น 9
                   </h2>
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    ข้อมูลการลงทะเบียนและประวัติการสอบทั้งหมดของท่านจะถูกบันทึกในระบบสำนักศึกษาหลวงเพื่อให้ผู้ดูแลตรวจสอบได้
+                    ข้อมูลการลงทะเบียน ชื่อตัวละคร และประวัติการสอบทั้งหมดจะถูกผูกและซิงค์ไว้กับบัญชี Discord ของท่านเพื่อให้ผู้ดูแลตรวจสอบได้
                   </p>
                 </div>
 
@@ -551,7 +547,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     maxLength={80}
                     value={rankTitle}
                     onChange={(e) => setRankTitle(e.target.value)}
-                    placeholder="เช่น เจ้าหน้าที่ฝึกหัด / สังกัดกองธง"
+                    placeholder="เช่น สมาชิก / เจ้าหน้าที่ฝึกหัด / สังกัดกองธง"
                     className="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                   />
                 </label>
@@ -649,7 +645,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       </span>
                     </div>
                     <p className="font-body text-body-md text-light-on-secondary-container">
-                      เฉพาะบัญชีเจ้าของระบบเท่านั้นที่สามารถเลือกสมาชิกที่ล็อกอินแล้วมาแต่งตั้งเป็นผู้ดูแลระบบ กำหนดรหัสยืนยันผู้ดูแล ตรวจสอบทะเบียนผู้ดูแล และจัดการทุกส่วนของสำนักศึกษาหลวงได้
+                      เฉพาะบัญชีเจ้าของระบบเท่านั้นที่สามารถเลือกสมาชิก Discord ที่ล็อกอินแล้วมาแต่งตั้งเป็นผู้ดูแลระบบ กำหนดรหัสยืนยันผู้ดูแล ตรวจสอบทะเบียนผู้ดูแล และจัดการทุกส่วนของสำนักศึกษาหลวงได้
                     </p>
                     <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
                       <button
@@ -715,11 +711,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
                           </h2>
                         </div>
                         <p className="font-body text-body-md text-light-on-secondary-container">
-                          บัญชีของท่านได้รับเลือกจากเจ้าของระบบให้เป็นผู้ดูแลแล้ว กรุณากรอกรหัสยืนยันที่เจ้าของระบบกำหนดเพื่อเข้าใช้งานแผงผู้ดูแล
+                          บัญชี Discord ของท่านได้รับเลือกจากเจ้าของระบบให้เป็นผู้ดูแลแล้ว กรุณากรอกรหัสยืนยันที่เจ้าของระบบกำหนดเพื่อเข้าใช้งานแผงผู้ดูแล
                         </p>
                       </div>
 
-                      {!adminSecurityConfig ? (
+                      {!adminSecurityConfig?.configured ? (
                         <div className="p-gutter-sm rounded bg-light-surface border border-light-outline text-light-on-surface font-body text-body-md">
                           เจ้าของระบบยังไม่ได้กำหนดรหัสยืนยันผู้ดูแล กรุณาติดต่อเจ้าของระบบเพื่อตั้งรหัสยืนยันก่อนเข้าใช้งาน
                         </div>
@@ -791,7 +787,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                           บัญชีของท่านอยู่ในสถานะสมาชิกทั่วไป
                         </span>
                         <p className="font-body text-body-md text-light-on-surface-variant">
-                          อีเมลที่สมัครเข้ามาทุกบัญชีจะเป็นเพียงสมาชิกเท่านั้น ไม่มีสิทธิ์เป็นผู้ดูแลระบบโดยอัตโนมัติ ต้องรอให้เจ้าของระบบเลือกแต่งตั้งและมอบรหัสยืนยันผู้ดูแลให้ก่อนจึงจะเข้าแผงผู้ดูแลได้
+                          บัญชี Discord ที่เชื่อมต่อเข้ามาทุกบัญชีจะเป็นเพียงสมาชิกเท่านั้น ไม่มีสิทธิ์เป็นผู้ดูแลระบบโดยอัตโนมัติ ต้องรอให้เจ้าของระบบเลือกแต่งตั้งและมอบรหัสยืนยันผู้ดูแลให้ก่อนจึงจะเข้าแผงผู้ดูแลได้
                         </p>
                       </div>
                     </div>
@@ -801,7 +797,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         ฝากข้อมูลขอรับการพิจารณาเป็นผู้ดูแล (ไม่บังคับ)
                       </h2>
                       <p className="font-body text-body-md text-light-on-surface-variant">
-                        เจ้าของระบบสามารถเลือกบัญชีของท่านจากรายชื่อสมาชิกที่ล็อกอินแล้วได้ทันที หรือท่านสามารถส่งตำแหน่งและหมายเหตุเพิ่มเติมไปยัง <strong>ยศเจ้าของระบบเท่านั้น</strong> ด้านล่างนี้
+                        เจ้าของระบบสามารถเลือกบัญชี Discord ของท่านจากรายชื่อสมาชิกที่ล็อกอินแล้วได้ทันที หรือท่านสามารถส่งตำแหน่งและหมายเหตุเพิ่มเติมไปยัง <strong>ยศเจ้าของระบบเท่านั้น</strong> ด้านล่างนี้
                       </p>
                     </div>
 

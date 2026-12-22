@@ -101,7 +101,15 @@ export const AcademyShell: React.FC<AcademyShellProps> = ({
           )}
 
           <div className="hidden md:flex items-center gap-1.5 px-gutter-md py-1 rounded-sm border border-bronze-gold bg-jade-field shrink-0">
-            <ShieldCheck className="w-4 h-4 text-light-secondary-container shrink-0" aria-hidden="true" />
+            {session?.discordAvatarUrl ? (
+              <img
+                src={session.discordAvatarUrl}
+                alt=""
+                className="w-4 h-4 rounded-full object-cover shrink-0"
+              />
+            ) : (
+              <ShieldCheck className="w-4 h-4 text-light-secondary-container shrink-0" aria-hidden="true" />
+            )}
             <span className="font-mono text-mono-md text-light-secondary-container tabular-nums whitespace-nowrap">
               {session ? ROLE_LABELS[session.role] : `เกณฑ์ผ่าน ${passThreshold}/${totalQuestions}`}
             </span>
@@ -111,7 +119,7 @@ export const AcademyShell: React.FC<AcademyShellProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              title={`ออกจากระบบ (${session.email})`}
+              title={`ออกจากระบบ (@${session.discordUsername})`}
               aria-label="ออกจากระบบ"
               className="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-bronze-gold/60 text-light-secondary-container hover:bg-jade-field hover:border-bronze-gold focus-visible:outline-2 focus-visible:outline-bronze-gold cursor-pointer shrink-0"
             >

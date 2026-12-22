@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Award, Clock, FilePenLine, Lock, LogIn, ShieldCheck } from 'lucide-react';
-import { formatRemainingCooldown, getCooldownStatus } from '../lib/firestoreService';
+import { formatRemainingCooldown, getCooldownStatus } from '../lib/apiClient';
 import { formatDurationThai, formatThaiDate } from '../lib/storage';
 import { CandidateProfile, ExamAttempt, SessionState } from '../types';
 import { AcademyEmblem } from './AcademyArtwork';
@@ -113,10 +113,10 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
         <div className="pt-gutter-lg border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-1">
             <h2 className="font-headline text-title-md text-light-on-surface">
-              กรุณาเข้าสู่ระบบด้วยอีเมลก่อนเริ่มทำข้อสอบ
+              กรุณาเข้าสู่ระบบด้วยบัญชี Discord ก่อนเริ่มทำข้อสอบ
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              ระบบจะบันทึกประวัติการสอบ ชื่อตัวละคร และสิทธิ์การสอบรอบถัดไปผูกไว้กับอีเมลของท่านโดยอัตโนมัติ
+              ระบบจะซิงค์ชื่อผู้ใช้ บันทึกประวัติการสอบ ชื่อตัวละคร และสิทธิ์การสอบรอบถัดไปผูกไว้กับบัญชี Discord ของท่านโดยอัตโนมัติ
             </p>
           </div>
           <button
@@ -125,7 +125,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg hover:bg-light-primary-container cursor-pointer whitespace-nowrap shrink-0"
           >
             <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>เข้าสู่ระบบด้วยอีเมล</span>
+            <span>เข้าสู่ระบบด้วย Discord</span>
           </button>
         </div>
       ) : (
@@ -164,7 +164,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
             <label className="flex-1 flex flex-col gap-gutter-xs">
               <span className="font-label text-label-lg text-light-on-surface">
-                นามผู้เข้าสอบ (ชื่อในเกม) · บัญชี {session.email}
+                นามผู้เข้าสอบ (ชื่อในเกม) · Discord @{session.discordUsername}
               </span>
               <input
                 type="text"

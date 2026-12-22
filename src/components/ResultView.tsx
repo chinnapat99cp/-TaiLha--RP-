@@ -10,7 +10,7 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { formatRemainingCooldown, getCooldownStatus } from '../lib/firestoreService';
+import { formatRemainingCooldown, getCooldownStatus } from '../lib/apiClient';
 import {
   computeCategoryBreakdown,
   formatDurationThai,
@@ -63,7 +63,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
               {attempt.passed ? 'สอบผ่านเกณฑ์ขุนนางขั้น 9' : 'ยังไม่ผ่านเกณฑ์การสอบ'}
             </h1>
             <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
-              ผู้เข้าสอบ: {attempt.candidateName} ({attempt.email}) · {formatThaiDate(attempt.submittedAtMs || attempt.submittedAt)}
+              ผู้เข้าสอบ: {attempt.candidateName} ({attempt.discordUsername ? `@${attempt.discordUsername}` : attempt.email}) · {formatThaiDate(attempt.submittedAtMs || attempt.submittedAt)}
             </p>
             <p className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
               เวลาที่ใช้ทำข้อสอบ: {formatDurationThai(attempt.durationSeconds)}

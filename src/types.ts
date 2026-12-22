@@ -24,10 +24,15 @@ export interface CategorySummary {
 export interface CandidateProfile {
   uid: string;
   email: string;
+  discordId?: string;
+  discordUsername?: string;
+  discordGlobalName?: string | null;
+  discordAvatarUrl?: string | null;
   characterName: string;
   rankTitle: string;
   registeredAtMs: number;
   updatedAtMs: number;
+  syncedAtMs?: number;
   lastAttemptAtMs: number | null;
   retakeAllowedAtMs: number | null;
   cooldownOverrideBy: string | null;
@@ -40,6 +45,7 @@ export interface CandidateProfile {
 export interface AdminRegistration {
   uid: string;
   email: string;
+  discordUsername?: string;
   displayName: string;
   positionTitle: string;
   note: string;
@@ -51,16 +57,17 @@ export interface AdminRegistration {
 }
 
 export interface AdminSecurityConfig {
-  codeHash: string;
-  version: number;
-  updatedBy: string;
-  updatedAtMs: number;
+  configured: boolean;
+  version: number | null;
+  updatedBy: string | null;
+  updatedAtMs: number | null;
 }
 
 export interface ExamAttempt {
   id: string;
   uid: string;
   email: string;
+  discordUsername?: string;
   decreeNumber: string;
   candidateName: string;
   answers: (number | null)[];
@@ -88,6 +95,10 @@ export interface SessionState {
   uid: string;
   email: string;
   emailVerified: boolean;
+  discordId: string;
+  discordUsername: string;
+  discordGlobalName: string | null;
+  discordAvatarUrl: string | null;
   role: UserRole;
   name: string;
 }

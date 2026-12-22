@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { AdminPasscodeGate } from './components/AdminPasscodeGate';
 import { AdminView } from './components/AdminView';
 import { AcademyShell } from './components/AcademyShell';
@@ -8,33 +7,25 @@ import { LoginView } from './components/LoginView';
 import { ResultView } from './components/ResultView';
 import { WelcomeView } from './components/WelcomeView';
 import { createSamplePassAttempt, DEFAULT_QUESTIONS } from './data/questions';
-import { auth } from './firebase';
 import {
-  appointMemberAsAdmin,
-  approveAdminRegistration,
-  deleteAttemptRecord,
-  ensureMemberRecordOnLogin,
-  fetchAdminSecurityConfig,
-  fetchAllAdminRegistrations,
-  fetchAllAttempts,
-  fetchAllCandidates,
-  fetchApprovedAdminUids,
-  fetchMyAttempts,
-  fetchQuestionsFromFirestore,
-  getCandidateProfile,
+  appointMemberAdminApi,
+  deleteAttemptApi,
+  fetchAdminOverviewApi,
+  fetchAuthStatus,
+  fetchQuestionsApi,
   getCooldownStatus,
-  getMyAdminRegistration,
-  hashAdminVerificationCode,
-  overrideCandidateCooldown,
-  resolveUserRole,
-  revokeAdminRegistration,
-  revokeMemberAdmin,
-  saveAdminVerificationCode,
-  saveAllQuestionsToFirestore,
-  submitAdminRegistration,
-  submitExamAttemptAtomic,
-  upsertCandidateRegistration,
-} from './lib/firestoreService';
+  logoutDiscordApi,
+  overrideCandidateCooldownApi,
+  resetQuestionsApi,
+  revokeMemberAdminApi,
+  saveCandidateProfileApi,
+  saveOwnerAdminCodeApi,
+  saveQuestionsApi,
+  submitAdminRegistrationApi,
+  submitExamAttemptApi,
+  syncDiscordProfileApi,
+  verifyAdminPasscodeApi,
+} from './lib/apiClient';
 import { getPassThreshold } from './lib/storage';
 import {
   AdminRegistration,
@@ -53,25 +44,24 @@ function timerStorageKey(uid: string): string {
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [discordConfigured, setDiscordConfigured] = useState(true);
   const [session, setSession] = useState<SessionState | null>(null);
 
   const [questions, setQuestions] = useState<ExamQuestion[]>(DEFAULT_QUESTIONS);
-  const [questionsFromFirestore, setQuestionsFromFirestore] = useState(false);
+  const [questionsCustomized, setQuestionsCustomized] = useState(false);
 
   const [candidateProfile, setCandidateProfile] = useState<CandidateProfile | null>(null);
   const [candidateNameInput, setCandidateNameInput] = useState('');
   const [myAttempts, setMyAttempts] = useState<ExamAttempt[]>([]);
   const [myAdminReg, setMyAdminReg] = useState<AdminRegistration | null>(null);
 
-  // Admin / Owner datasets
+  // Admin / Owner datasets (loaded strictly after server-side RBAC + passcode verification)
   const [allCandidates, setAllCandidates] = useState<CandidateProfile[]>([]);
   const [allAttempts, setAllAttempts] = useState<ExamAttempt[]>([]);
   const [adminRegistrations, setAdminRegistrations] = useState<AdminRegistration[]>([]);
   const [approvedAdminUids, setApprovedAdminUids] = useState<string[]>([]);
   const [adminSecurityConfig, setAdminSecurityConfig] = useState<AdminSecurityConfig | null>(null);
-  // In-memory only (never persisted to localStorage) — requires appointed admins to enter Owner's verification code
-  const [verifiedAdminVersion, setVerifiedAdminVersion] = useState<number | null>(null);
+  const [isAdminPasscodeVerified, setIsAdminPasscodeVerified] = useState(false);
   const [isRefreshingAdmin, setIsRefreshingAdmin] = useState(false);
 
   // Navigation & Exam runtime state
@@ -92,93 +82,40 @@ export default function App() {
 
   const passThreshold = getPassThreshold(questions.length);
 
-  const loadAuthenticatedData = useCallback(async (user: FirebaseUser) => {
-    if (!user.emailVerified) {
-      setSession(null);
-      setCandidateProfile(null);
-      setMyAttempts([]);
-      setMyAdminReg(null);
-      setAllCandidates([]);
-      setAllAttempts([]);
-      setAdminRegistrations([]);
-      setApprovedAdminUids([]);
-      setAdminSecurityConfig(null);
-      setVerifiedAdminVersion(null);
-      setActiveView('login');
-      return;
+  const loadAdminOverview = useCallback(async () => {
+    setIsRefreshingAdmin(true);
+    try {
+      const overview = await fetchAdminOverviewApi();
+      setAllCandidates(overview.candidates);
+      setAllAttempts(overview.attempts);
+      setQuestions(overview.questions);
+      setQuestionsCustomized(overview.questionsCustomized);
+      setAdminRegistrations(overview.adminRegistrations);
+      setApprovedAdminUids(overview.approvedAdminUids);
+      setAdminSecurityConfig(overview.adminSecurity);
+      setIsAdminPasscodeVerified(true);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'PASSCODE_REQUIRED') {
+        setIsAdminPasscodeVerified(false);
+        setAllCandidates([]);
+        setAllAttempts([]);
+      } else {
+        setGlobalError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลแผงผู้ดูแลได้');
+      }
+    } finally {
+      setIsRefreshingAdmin(false);
     }
-
-    setGlobalError(null);
-    const [role, qResult, profile, adminReg] = await Promise.all([
-      resolveUserRole(user),
-      fetchQuestionsFromFirestore(),
-      ensureMemberRecordOnLogin(user),
-      getMyAdminRegistration(user.uid),
-    ]);
-
-    setQuestions(qResult.questions);
-    setQuestionsFromFirestore(qResult.fromFirestore);
-    setCandidateProfile(profile);
-    setCandidateNameInput(profile?.characterName || user.displayName || '');
-    setMyAdminReg(adminReg);
-
-    const nextSession: SessionState = {
-      uid: user.uid,
-      email: user.email ?? '',
-      emailVerified: user.emailVerified,
-      role,
-      name: profile?.characterName || adminReg?.displayName || user.displayName || user.email || '',
-    };
-    setSession(nextSession);
-
-    const personalAttempts = await fetchMyAttempts(user.uid, qResult.questions);
-    setMyAttempts(personalAttempts);
-
-    if (role === 'owner') {
-      const [cands, atts, adminRegs, adminUids, secConfig] = await Promise.all([
-        fetchAllCandidates(),
-        fetchAllAttempts(qResult.questions),
-        fetchAllAdminRegistrations(),
-        fetchApprovedAdminUids(),
-        fetchAdminSecurityConfig(),
-      ]);
-      setAllCandidates(cands);
-      setAllAttempts(atts);
-      setAdminRegistrations(adminRegs);
-      setApprovedAdminUids(adminUids);
-      setAdminSecurityConfig(secConfig);
-    } else if (role === 'admin') {
-      // Only fetch the security config hash until the appointed admin enters the Owner's verification code
-      const secConfig = await fetchAdminSecurityConfig();
-      setAdminSecurityConfig(secConfig);
-      setAllCandidates([]);
-      setAllAttempts([]);
-      setAdminRegistrations([]);
-      setApprovedAdminUids([]);
-    } else {
-      setAllCandidates([]);
-      setAllAttempts([]);
-      setAdminRegistrations([]);
-      setApprovedAdminUids([]);
-      setAdminSecurityConfig(null);
-      setVerifiedAdminVersion(null);
-    }
-
-    setActiveView((prev) => {
-      if (prev === 'exam' || prev === 'result') return prev;
-      if (role === 'owner') return 'admin';
-      if (role === 'admin') return 'admin';
-      if (profile) return 'welcome';
-      return 'login';
-    });
   }, []);
 
-  // Auth Readiness Gate
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      setVerifiedAdminVersion(null);
-      if (!user) {
+  const loadSessionState = useCallback(async () => {
+    setGlobalError(null);
+    try {
+      const [status, qRes] = await Promise.all([fetchAuthStatus(), fetchQuestionsApi()]);
+      setDiscordConfigured(status.discordConfigured);
+      setQuestions(qRes.questions);
+      setQuestionsCustomized(qRes.customized);
+
+      if (!status.connected || !status.session) {
         setSession(null);
         setCandidateProfile(null);
         setMyAttempts([]);
@@ -188,22 +125,52 @@ export default function App() {
         setAdminRegistrations([]);
         setApprovedAdminUids([]);
         setAdminSecurityConfig(null);
+        setIsAdminPasscodeVerified(false);
         setExamStartedAtMs(null);
         setActiveView('login');
-        setAuthReady(true);
         return;
       }
 
-      try {
-        await loadAuthenticatedData(user);
-      } catch (err) {
-        setGlobalError(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลบัญชีได้');
-      } finally {
-        setAuthReady(true);
+      setSession(status.session);
+      setCandidateProfile(status.candidateProfile);
+      setCandidateNameInput(
+        status.candidateProfile?.characterName ||
+          status.session.discordGlobalName ||
+          status.session.discordUsername
+      );
+      setMyAdminReg(status.myAdminReg);
+      setMyAttempts(status.myAttempts);
+      setAdminSecurityConfig(status.adminSecurity);
+      setIsAdminPasscodeVerified(status.isAdminPasscodeVerified);
+
+      if (
+        (status.session.role === 'owner' || status.session.role === 'admin') &&
+        status.isAdminPasscodeVerified
+      ) {
+        await loadAdminOverview();
+      } else {
+        setAllCandidates([]);
+        setAllAttempts([]);
+        setAdminRegistrations([]);
+        setApprovedAdminUids([]);
       }
-    });
-    return unsubscribe;
-  }, [loadAuthenticatedData]);
+
+      setActiveView((prev) => {
+        if (prev === 'exam' || prev === 'result') return prev;
+        if (status.session?.role === 'owner' || status.session?.role === 'admin') return 'admin';
+        if (status.candidateProfile) return 'welcome';
+        return 'login';
+      });
+    } catch (err) {
+      setGlobalError(err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+    } finally {
+      setAuthReady(true);
+    }
+  }, [loadAdminOverview]);
+
+  useEffect(() => {
+    void loadSessionState();
+  }, [loadSessionState]);
 
   // Keep answers array aligned with question bank
   useEffect(() => {
@@ -228,97 +195,47 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [activeView, examStartedAtMs]);
 
-  const refreshAdminDatasets = useCallback(async () => {
-    if (!session || (session.role !== 'admin' && session.role !== 'owner')) return;
-    setIsRefreshingAdmin(true);
-    try {
-      const [qResult, latestSecConfig] = await Promise.all([
-        fetchQuestionsFromFirestore(),
-        fetchAdminSecurityConfig(),
-      ]);
-      setQuestions(qResult.questions);
-      setQuestionsFromFirestore(qResult.fromFirestore);
-      setAdminSecurityConfig(latestSecConfig);
-
-      // If Owner rotated the passcode while an Admin was signed in, lock admin console until re-verified
-      if (
-        session.role === 'admin' &&
-        (!latestSecConfig || verifiedAdminVersion !== latestSecConfig.version)
-      ) {
-        setAllCandidates([]);
-        setAllAttempts([]);
-        return;
-      }
-
-      const [cands, atts, adminRegs, adminUids] = await Promise.all([
-        fetchAllCandidates(),
-        fetchAllAttempts(qResult.questions),
-        session.role === 'owner' ? fetchAllAdminRegistrations() : Promise.resolve([]),
-        session.role === 'owner' ? fetchApprovedAdminUids() : Promise.resolve([]),
-      ]);
-      setAllCandidates(cands);
-      setAllAttempts(atts);
-      setAdminRegistrations(adminRegs);
-      setApprovedAdminUids(adminUids);
-    } finally {
-      setIsRefreshingAdmin(false);
+  const handleSyncDiscord = async () => {
+    const res = await syncDiscordProfileApi();
+    setSession(res.session);
+    if (res.candidateProfile) {
+      setCandidateProfile(res.candidateProfile);
     }
-  }, [session, verifiedAdminVersion]);
-
-  const handleVerifyAdminPasscode = useCallback(
-    async (rawCode: string): Promise<{ ok: boolean; error?: string }> => {
-      if (!session || (session.role !== 'admin' && session.role !== 'owner')) {
-        return { ok: false, error: 'บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ' };
-      }
-
-      const latestConfig = await fetchAdminSecurityConfig();
-      setAdminSecurityConfig(latestConfig);
-      if (!latestConfig) {
-        return { ok: false, error: 'เจ้าของระบบยังไม่ได้ตั้งค่ารหัสยืนยันผู้ดูแล' };
-      }
-
-      const inputHash = await hashAdminVerificationCode(rawCode);
-      if (inputHash !== latestConfig.codeHash) {
-        return { ok: false, error: 'รหัสยืนยันผู้ดูแลไม่ถูกต้อง กรุณาตรวจสอบกับเจ้าของระบบ' };
-      }
-
-      setVerifiedAdminVersion(latestConfig.version);
-      // Load admin datasets now that passcode is verified
-      const qResult = await fetchQuestionsFromFirestore();
-      const [cands, atts] = await Promise.all([
-        fetchAllCandidates(),
-        fetchAllAttempts(qResult.questions),
-      ]);
-      setQuestions(qResult.questions);
-      setQuestionsFromFirestore(qResult.fromFirestore);
-      setAllCandidates(cands);
-      setAllAttempts(atts);
-      return { ok: true };
-    },
-    [session]
-  );
+    if (isAdminPasscodeVerified && (res.session.role === 'owner' || res.session.role === 'admin')) {
+      await loadAdminOverview();
+    }
+  };
 
   const handleLogout = async () => {
-    if (firebaseUser) {
+    if (session) {
       try {
-        window.sessionStorage.removeItem(timerStorageKey(firebaseUser.uid));
+        window.sessionStorage.removeItem(timerStorageKey(session.uid));
       } catch {
         // ignore
       }
     }
-    setVerifiedAdminVersion(null);
+    await logoutDiscordApi();
+    setSession(null);
+    setCandidateProfile(null);
+    setMyAttempts([]);
+    setMyAdminReg(null);
+    setAllCandidates([]);
+    setAllAttempts([]);
+    setAdminRegistrations([]);
+    setApprovedAdminUids([]);
+    setAdminSecurityConfig(null);
+    setIsAdminPasscodeVerified(false);
     setExamStartedAtMs(null);
-    await signOut(auth);
+    setActiveView('login');
   };
 
   const handleSaveCandidateProfile = async (characterName: string, rankTitle: string) => {
-    if (!firebaseUser) return;
-    const saved = await upsertCandidateRegistration(firebaseUser, characterName, rankTitle);
+    const saved = await saveCandidateProfileApi(characterName, rankTitle);
     setCandidateProfile(saved);
     setCandidateNameInput(saved.characterName);
     setSession((prev) => (prev ? { ...prev, name: saved.characterName } : prev));
-    if (session?.role === 'admin' || session?.role === 'owner') {
-      void refreshAdminDatasets();
+    if (isAdminPasscodeVerified && (session?.role === 'admin' || session?.role === 'owner')) {
+      void loadAdminOverview();
     }
   };
 
@@ -327,28 +244,23 @@ export default function App() {
     positionTitle: string,
     note: string
   ) => {
-    if (!firebaseUser) return;
-    const reg = await submitAdminRegistration({
-      user: firebaseUser,
-      displayName,
-      positionTitle,
-      note,
-    });
+    const reg = await submitAdminRegistrationApi({ displayName, positionTitle, note });
     setMyAdminReg(reg);
   };
 
-  const handleRefreshVerification = async () => {
-    if (!firebaseUser) return;
-    await firebaseUser.reload();
-    const fresh = auth.currentUser;
-    if (fresh && fresh.emailVerified) {
-      setFirebaseUser(fresh);
-      await loadAuthenticatedData(fresh);
+  const handleVerifyAdminPasscode = async (
+    rawCode: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const result = await verifyAdminPasscodeApi(rawCode);
+    if (result.ok) {
+      setIsAdminPasscodeVerified(true);
+      await loadAdminOverview();
     }
+    return result;
   };
 
   const handleStartExam = async () => {
-    if (!firebaseUser || !session) {
+    if (!session) {
       setActiveView('login');
       return;
     }
@@ -356,33 +268,32 @@ export default function App() {
     setIsStartingExam(true);
     setGlobalError(null);
     try {
-      // Ensure candidate registration document exists in Firestore before exam starts
       const resolvedName =
         candidateNameInput.trim() ||
         candidateProfile?.characterName ||
-        firebaseUser.displayName ||
-        'เจ้าหน้าที่ผู้เข้าสอบ';
+        session.discordGlobalName ||
+        session.discordUsername;
 
       const freshProfile =
         candidateProfile && candidateProfile.characterName === resolvedName
-          ? (await getCandidateProfile(firebaseUser.uid)) ?? candidateProfile
-          : await upsertCandidateRegistration(
-              firebaseUser,
-              resolvedName,
-              candidateProfile?.rankTitle || 'เจ้าหน้าที่ฝึกหัด'
-            );
+          ? candidateProfile
+          : await saveCandidateProfileApi(resolvedName, candidateProfile?.rankTitle || 'สมาชิก');
 
       setCandidateProfile(freshProfile);
       setCandidateNameInput(freshProfile.characterName);
 
-      // Re-verify 7-day cooldown against latest Firestore record
-      const cooldown = getCooldownStatus(freshProfile);
+      // Re-verify latest cooldown status from server before opening exam
+      const latestStatus = await fetchAuthStatus();
+      const verifiedProfile = latestStatus.candidateProfile ?? freshProfile;
+      setCandidateProfile(verifiedProfile);
+
+      const cooldown = getCooldownStatus(verifiedProfile);
       if (!cooldown.canTakeExam) {
         setActiveView('welcome');
         return;
       }
 
-      const key = timerStorageKey(firebaseUser.uid);
+      const key = timerStorageKey(session.uid);
       let startMs = Date.now();
       try {
         const stored = window.sessionStorage.getItem(key);
@@ -428,7 +339,7 @@ export default function App() {
 
   const handleSubmitExam = useCallback(
     async (timedOut = false) => {
-      if (!firebaseUser || !candidateProfile || isSubmittingExam) return;
+      if (!session || isSubmittingExam) return;
 
       if (!timedOut) {
         const missingIndex = answers.findIndex((a) => a === null);
@@ -444,30 +355,23 @@ export default function App() {
       setIsSubmittingExam(true);
       setIncompleteNotice(null);
       try {
-        const score = questions.reduce<number>(
-          (acc, q, idx) => (answers[idx] === q.correctIndex ? acc + 1 : acc),
-          0
-        );
-        const passed = score >= passThreshold;
         const durationSeconds = timedOut
           ? EXAM_DURATION_SECONDS
           : examStartedAtMs
-            ? Math.min(EXAM_DURATION_SECONDS, Math.max(1, Math.round((Date.now() - examStartedAtMs) / 1000)))
+            ? Math.min(
+                EXAM_DURATION_SECONDS,
+                Math.max(1, Math.round((Date.now() - examStartedAtMs) / 1000))
+              )
             : 0;
 
-        const { attempt, updatedProfile } = await submitExamAttemptAtomic({
-          user: firebaseUser,
-          profile: candidateProfile,
-          questions,
+        const { attempt, updatedProfile } = await submitExamAttemptApi({
           answers,
-          score,
-          passed,
           durationSeconds,
           timedOut,
         });
 
         try {
-          window.sessionStorage.removeItem(timerStorageKey(firebaseUser.uid));
+          window.sessionStorage.removeItem(timerStorageKey(session.uid));
         } catch {
           // ignore
         }
@@ -480,29 +384,25 @@ export default function App() {
         setActiveView('result');
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (session?.role === 'admin' || session?.role === 'owner') {
-          void refreshAdminDatasets();
+        if (isAdminPasscodeVerified && (session.role === 'admin' || session.role === 'owner')) {
+          void loadAdminOverview();
         }
       } catch (err) {
         setIncompleteNotice(
-          err instanceof Error && err.message.includes('permission-denied')
-            ? 'ไม่สามารถส่งกระดาษคำตอบได้ เนื่องจากบัญชีนี้อยู่ในช่วงเว้นระยะ 7 วัน'
-            : 'ไม่สามารถบันทึกผลสอบได้ กรุณาลองกดส่งอีกครั้ง'
+          err instanceof Error ? err.message : 'ไม่สามารถบันทึกผลสอบได้ กรุณาลองกดส่งอีกครั้ง'
         );
       } finally {
         setIsSubmittingExam(false);
       }
     },
     [
-      firebaseUser,
-      candidateProfile,
+      session,
       isSubmittingExam,
       answers,
-      questions,
-      passThreshold,
+      questions.length,
       examStartedAtMs,
-      session,
-      refreshAdminDatasets,
+      isAdminPasscodeVerified,
+      loadAdminOverview,
     ]
   );
 
@@ -511,13 +411,7 @@ export default function App() {
     mode: 'now' | 'custom' | 'reset',
     customDate?: Date
   ) => {
-    if (!session) return;
-    const updated = await overrideCandidateCooldown({
-      targetUid,
-      adminEmail: session.email,
-      mode,
-      customDate,
-    });
+    const updated = await overrideCandidateCooldownApi({ targetUid, mode, customDate });
     setAllCandidates((prev) => prev.map((c) => (c.uid === targetUid ? updated : c)));
     if (candidateProfile?.uid === targetUid) {
       setCandidateProfile(updated);
@@ -525,53 +419,46 @@ export default function App() {
   };
 
   const handleDeleteAttempt = async (id: string) => {
-    await deleteAttemptRecord(id);
+    await deleteAttemptApi(id);
     setAllAttempts((prev) => prev.filter((a) => a.id !== id));
     setMyAttempts((prev) => prev.filter((a) => a.id !== id));
   };
 
   const handleApproveAdmin = async (reg: AdminRegistration) => {
-    if (!session || session.role !== 'owner') return;
-    await approveAdminRegistration(reg, session.email);
-    await refreshAdminDatasets();
+    await appointMemberAdminApi(reg.uid, reg.positionTitle);
+    await loadAdminOverview();
   };
 
   const handleRevokeAdmin = async (reg: AdminRegistration) => {
-    if (!session || session.role !== 'owner') return;
-    await revokeAdminRegistration(reg, session.email);
-    await refreshAdminDatasets();
+    await revokeMemberAdminApi(reg.uid);
+    await loadAdminOverview();
   };
 
   const handleAppointMember = async (candidate: CandidateProfile) => {
-    if (!session || session.role !== 'owner') return;
-    await appointMemberAsAdmin(candidate, session.email);
-    await refreshAdminDatasets();
+    await appointMemberAdminApi(candidate.uid);
+    await loadAdminOverview();
   };
 
   const handleRevokeMember = async (uid: string) => {
-    if (!session || session.role !== 'owner') return;
-    await revokeMemberAdmin(uid, session.email);
-    await refreshAdminDatasets();
+    await revokeMemberAdminApi(uid);
+    await loadAdminOverview();
   };
 
   const handleSaveAdminCode = async (rawCode: string) => {
-    if (!session || session.role !== 'owner') return;
-    const saved = await saveAdminVerificationCode(rawCode, session.email);
+    const saved = await saveOwnerAdminCodeApi(rawCode);
     setAdminSecurityConfig(saved);
   };
 
   const handleUpdateQuestions = async (next: ExamQuestion[]) => {
-    if (!session) return;
-    const saved = await saveAllQuestionsToFirestore(next, session.email);
-    setQuestions(saved);
-    setQuestionsFromFirestore(true);
+    const saved = await saveQuestionsApi(next);
+    setQuestions(saved.questions);
+    setQuestionsCustomized(saved.customized);
   };
 
   const handleResetQuestions = async () => {
-    if (!session) return;
-    const saved = await saveAllQuestionsToFirestore(DEFAULT_QUESTIONS, session.email);
-    setQuestions(saved);
-    setQuestionsFromFirestore(true);
+    const saved = await resetQuestionsApi();
+    setQuestions(saved.questions);
+    setQuestionsCustomized(saved.customized);
   };
 
   const handleNavigate = (view: ViewMode) => {
@@ -584,12 +471,6 @@ export default function App() {
   };
 
   const isStaff = session?.role === 'admin' || session?.role === 'owner';
-  const isAdminPasscodeVerified =
-    session?.role === 'owner' ||
-    (session?.role === 'admin' &&
-      adminSecurityConfig !== null &&
-      verifiedAdminVersion !== null &&
-      verifiedAdminVersion === adminSecurityConfig.version);
 
   return (
     <AcademyShell
@@ -603,7 +484,7 @@ export default function App() {
       {!authReady ? (
         <div className="py-section text-center flex flex-col items-center gap-gutter-sm">
           <p className="font-headline text-title-md text-light-on-surface">
-            กำลังตรวจสอบสิทธิ์และเชื่อมต่อสำนักศึกษาหลวง...
+            กำลังตรวจสอบการเชื่อมต่อบัญชี Discord และสำนักศึกษาหลวง...
           </p>
         </div>
       ) : (
@@ -618,17 +499,18 @@ export default function App() {
             <LoginView
               totalQuestions={questions.length}
               passThreshold={passThreshold}
-              firebaseUser={firebaseUser}
+              discordConfigured={discordConfigured}
               session={session}
               candidateProfile={candidateProfile}
               myAdminReg={myAdminReg}
               myAttemptCount={myAttempts.length}
               adminSecurityConfig={adminSecurityConfig}
               isAdminPasscodeVerified={isAdminPasscodeVerified}
+              onAuthCompleted={loadSessionState}
+              onSyncDiscord={handleSyncDiscord}
               onVerifyAdminPasscode={handleVerifyAdminPasscode}
               onSaveCandidateProfile={handleSaveCandidateProfile}
               onSubmitAdminReg={handleSubmitAdminReg}
-              onRefreshVerification={handleRefreshVerification}
               onGoToWelcome={() => handleNavigate('welcome')}
               onGoToExam={() => void handleStartExam()}
               onGoToAdmin={() => handleNavigate('admin')}
@@ -671,7 +553,13 @@ export default function App() {
 
           {activeView === 'exam' && (
             <ExamView
-              candidateName={candidateProfile?.characterName || candidateNameInput || 'เจ้าหน้าที่ผู้เข้าสอบ'}
+              candidateName={
+                candidateProfile?.characterName ||
+                candidateNameInput ||
+                session?.discordGlobalName ||
+                session?.discordUsername ||
+                'เจ้าหน้าที่ผู้เข้าสอบ'
+              }
               questions={questions}
               currentIndex={currentIndex}
               answers={answers}
@@ -713,7 +601,9 @@ export default function App() {
                 setActiveView('welcome');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              onBackToAdmin={isStaff ? () => handleNavigate('admin') : undefined}
+              onBackToAdmin={
+                isStaff && isAdminPasscodeVerified ? () => handleNavigate('admin') : undefined
+              }
             />
           )}
 
@@ -721,17 +611,17 @@ export default function App() {
             isAdminPasscodeVerified ? (
               <AdminView
                 role={session.role}
-                adminEmail={session.email}
+                adminEmail={session.email || `@${session.discordUsername}`}
                 candidates={allCandidates}
                 attempts={allAttempts}
                 adminRegistrations={adminRegistrations}
                 approvedAdminUids={approvedAdminUids}
                 adminSecurityConfig={adminSecurityConfig}
                 questions={questions}
-                questionsFromFirestore={questionsFromFirestore}
+                questionsFromFirestore={questionsCustomized}
                 passThreshold={passThreshold}
                 isRefreshing={isRefreshingAdmin}
-                onRefreshData={refreshAdminDatasets}
+                onRefreshData={loadAdminOverview}
                 onViewAttempt={(attempt) => {
                   setActiveResult(attempt);
                   setIsSamplePreview(false);
@@ -756,13 +646,10 @@ export default function App() {
               />
             ) : (
               <AdminPasscodeGate
-                adminEmail={session.email}
+                adminEmail={session.email || `@${session.discordUsername}`}
                 adminSecurityConfig={adminSecurityConfig}
                 onVerifyPasscode={handleVerifyAdminPasscode}
-                onReloadConfig={async () => {
-                  const latest = await fetchAdminSecurityConfig();
-                  setAdminSecurityConfig(latest);
-                }}
+                onReloadConfig={loadSessionState}
                 onBackToWelcome={() => handleNavigate('welcome')}
               />
             )
