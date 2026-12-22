@@ -1,0 +1,411 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL PRIMITIVES & IDENTITY HELPERS
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAccount() {
+      return isVerifiedUser() && request.auth.token.email == 'chinnapat99cp@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isOwnerAccount() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 254;
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS
+    // =========================================================================
+    function isValidCandidate(data, expectedUid) {
+      return data.keys().hasAll([
+        'uid', 'email', 'characterName', 'rankTitle',
+        'registeredAt', 'updatedAt', 'lastAttemptAt', 'retakeAllowedAt',
+        'cooldownOverrideBy', 'cooldownOverrideAt',
+        'totalAttempts', 'bestScore', 'hasPassed'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'characterName', 'rankTitle',
+        'registeredAt', 'updatedAt', 'lastAttemptAt', 'retakeAllowedAt',
+        'cooldownOverrideBy', 'cooldownOverrideAt',
+        'totalAttempts', 'bestScore', 'hasPassed'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == expectedUid &&
+      isValidEmail(data.email) &&
+      data.characterName is string && data.characterName.size() >= 1 && data.characterName.size() <= 80 &&
+      data.rankTitle is string && data.rankTitle.size() <= 80 &&
+      data.registeredAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (data.lastAttemptAt == null || data.lastAttemptAt is timestamp) &&
+      (data.retakeAllowedAt == null || data.retakeAllowedAt is timestamp) &&
+      (data.cooldownOverrideBy == null || (data.cooldownOverrideBy is string && data.cooldownOverrideBy.size() <= 254)) &&
+      (data.cooldownOverrideAt == null || data.cooldownOverrideAt is timestamp) &&
+      data.totalAttempts is int && data.totalAttempts >= 0 && data.totalAttempts <= 10000 &&
+      data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 200 &&
+      data.hasPassed is bool;
+    }
+
+    function isCandidateEligible(candData) {
+      return candData.lastAttemptAt == null ||
+        request.time >= candData.lastAttemptAt + duration.value(7, 'd') ||
+        (candData.retakeAllowedAt != null && request.time >= candData.retakeAllowedAt);
+    }
+
+    function isValidAdminRegistration(data, expectedUid) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'positionTitle', 'note',
+        'status', 'registeredAt', 'updatedAt', 'reviewedBy', 'reviewedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'positionTitle', 'note',
+        'status', 'registeredAt', 'updatedAt', 'reviewedBy', 'reviewedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == expectedUid &&
+      isValidEmail(data.email) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.positionTitle is string && data.positionTitle.size() >= 1 && data.positionTitle.size() <= 80 &&
+      data.note is string && data.note.size() <= 300 &&
+      data.status in ['pending', 'approved', 'revoked'] &&
+      data.registeredAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (data.reviewedBy == null || (data.reviewedBy is string && data.reviewedBy.size() <= 254)) &&
+      (data.reviewedAt == null || data.reviewedAt is timestamp);
+    }
+
+    function isValidAdminRole(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'grantedAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'grantedBy', 'grantedAt']) &&
+      isValidId(data.uid) &&
+      data.uid == expectedUid &&
+      isValidEmail(data.email) &&
+      isValidEmail(data.grantedBy) &&
+      data.grantedAt is timestamp;
+    }
+
+    function isValidAttempt(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'candidateName', 'decreeNumber',
+        'answers', 'correctIndices', 'questionIds',
+        'score', 'totalQuestions', 'passed',
+        'durationSeconds', 'timedOut', 'submittedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'candidateName', 'decreeNumber',
+        'answers', 'correctIndices', 'questionIds',
+        'score', 'totalQuestions', 'passed',
+        'durationSeconds', 'timedOut', 'submittedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == request.auth.uid &&
+      isValidEmail(data.email) &&
+      data.email == request.auth.token.email &&
+      data.candidateName is string && data.candidateName.size() >= 1 && data.candidateName.size() <= 80 &&
+      data.decreeNumber is string && data.decreeNumber.size() >= 3 && data.decreeNumber.size() <= 32 &&
+      data.answers is list && data.answers.size() >= 1 && data.answers.size() <= 100 && data.answers[0] is int &&
+      data.correctIndices is list && data.correctIndices.size() == data.answers.size() && data.correctIndices[0] is int &&
+      data.questionIds is list && data.questionIds.size() == data.answers.size() && data.questionIds[0] is int &&
+      data.score is int && data.score >= 0 && data.score <= data.totalQuestions &&
+      data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+      data.passed is bool &&
+      data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 305 &&
+      data.timedOut is bool &&
+      data.submittedAt == request.time;
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll([
+        'order', 'prompt', 'choices', 'correctIndex',
+        'category', 'active', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'order', 'prompt', 'choices', 'correctIndex',
+        'category', 'active', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.order is int && data.order >= 1 && data.order <= 500 &&
+      data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 500 &&
+      data.choices is list && data.choices.size() >= 2 && data.choices.size() <= 5 && data.choices[0] is string &&
+      data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.choices.size() &&
+      data.category in ['structure', 'banner', 'ethics'] &&
+      data.active is bool &&
+      isValidEmail(data.updatedBy) &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAdminSecurityConfig(data) {
+      return data.keys().hasAll(['codeHash', 'version', 'updatedBy', 'updatedAt']) &&
+      data.keys().hasOnly(['codeHash', 'version', 'updatedBy', 'updatedAt']) &&
+      data.codeHash is string && data.codeHash.size() >= 16 && data.codeHash.size() <= 128 &&
+      data.version is int && data.version >= 1 && data.version <= 100000 &&
+      isValidEmail(data.updatedBy) &&
+      data.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // COLLECTION: /candidates/{candidateId}
+    // =========================================================================
+    match /candidates/{candidateId} {
+      allow get: if isVerifiedUser() && isValidId(candidateId) && (
+        request.auth.uid == candidateId || isAdmin()
+      );
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(candidateId) &&
+        request.auth.uid == candidateId &&
+        isValidCandidate(incoming(), candidateId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().registeredAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().lastAttemptAt == null &&
+        incoming().retakeAllowedAt == null &&
+        incoming().cooldownOverrideBy == null &&
+        incoming().cooldownOverrideAt == null &&
+        incoming().totalAttempts == 0 &&
+        incoming().bestScore == 0 &&
+        incoming().hasPassed == false;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(candidateId) &&
+        isValidCandidate(incoming(), candidateId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().registeredAt == existing().registeredAt &&
+        incoming().updatedAt == request.time && (
+          // Tier 1: Admin / Owner cooldown override or profile correction
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'retakeAllowedAt', 'cooldownOverrideBy', 'cooldownOverrideAt',
+              'characterName', 'rankTitle', 'updatedAt'
+            ]) &&
+            (incoming().cooldownOverrideBy == null || incoming().cooldownOverrideBy == request.auth.token.email) &&
+            (incoming().cooldownOverrideAt == null || incoming().cooldownOverrideAt == request.time)
+          ) ||
+          // Tier 2 Action A: Candidate edits own display/character info
+          (
+            request.auth.uid == candidateId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'characterName', 'rankTitle', 'updatedAt'
+            ])
+          ) ||
+          // Tier 2 Action B: Candidate submits a new exam attempt (enforcing 7-day cooldown)
+          (
+            request.auth.uid == candidateId &&
+            isCandidateEligible(existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastAttemptAt', 'retakeAllowedAt', 'cooldownOverrideBy', 'cooldownOverrideAt',
+              'totalAttempts', 'bestScore', 'hasPassed', 'updatedAt'
+            ]) &&
+            incoming().lastAttemptAt == request.time &&
+            incoming().retakeAllowedAt == null &&
+            incoming().cooldownOverrideBy == null &&
+            incoming().cooldownOverrideAt == null &&
+            incoming().totalAttempts == existing().totalAttempts + 1 &&
+            incoming().bestScore >= existing().bestScore &&
+            (existing().hasPassed == false || incoming().hasPassed == true)
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(candidateId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /admin_registrations/{adminUid}
+    // STRICTLY OWNER-ONLY LIST & CROSS-READ (Regular admins cannot view)
+    // =========================================================================
+    match /admin_registrations/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (
+        isOwnerAccount() || request.auth.uid == adminUid
+      );
+      allow list: if isOwnerAccount();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminRegistration(incoming(), adminUid) &&
+        incoming().registeredAt == request.time &&
+        incoming().updatedAt == request.time && (
+          // Self-registration (strictly pending, cannot self-approve)
+          (
+            request.auth.uid == adminUid &&
+            incoming().email == request.auth.token.email &&
+            incoming().status == 'pending' &&
+            incoming().reviewedBy == null &&
+            incoming().reviewedAt == null
+          ) ||
+          // Owner directly appointing a logged-in member as admin
+          (
+            isOwnerAccount() &&
+            incoming().status == 'approved' &&
+            incoming().reviewedBy == request.auth.token.email &&
+            incoming().reviewedAt == request.time
+          )
+        );
+
+      allow update: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminRegistration(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().registeredAt == existing().registeredAt &&
+        incoming().updatedAt == request.time && (
+          // Owner reviewing / approving / revoking
+          (
+            isOwnerAccount() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'reviewedBy', 'reviewedAt', 'positionTitle', 'note', 'updatedAt'
+            ]) &&
+            incoming().reviewedBy == request.auth.token.email &&
+            incoming().reviewedAt == request.time
+          ) ||
+          // Applicant updating own pending details before review
+          (
+            request.auth.uid == adminUid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'positionTitle', 'note', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isOwnerAccount() && isValidId(adminUid);
+    }
+
+    // =========================================================================
+    // COLLECTION: /admins/{adminUid}
+    // Authoritative RBAC table — Owner-only management & listing
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (
+        isOwnerAccount() || request.auth.uid == adminUid
+      );
+      allow list: if isOwnerAccount();
+
+      allow create: if isOwnerAccount() &&
+        isValidId(adminUid) &&
+        isValidAdminRole(incoming(), adminUid) &&
+        incoming().grantedBy == request.auth.token.email &&
+        incoming().grantedAt == request.time;
+
+      allow update: if isOwnerAccount() &&
+        isValidId(adminUid) &&
+        isValidAdminRole(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().grantedBy == request.auth.token.email &&
+        incoming().grantedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'grantedBy', 'grantedAt']);
+
+      allow delete: if isOwnerAccount() && isValidId(adminUid);
+    }
+
+    // =========================================================================
+    // COLLECTION: /admin_security/{configId}
+    // Owner-defined Admin Verification Code Hash (Owner & Approved Admins only)
+    // =========================================================================
+    match /admin_security/{configId} {
+      allow get: if isAdmin() && configId == 'config';
+      allow list: if false;
+
+      allow create: if isOwnerAccount() &&
+        configId == 'config' &&
+        isValidAdminSecurityConfig(incoming()) &&
+        incoming().updatedBy == request.auth.token.email;
+
+      allow update: if isOwnerAccount() &&
+        configId == 'config' &&
+        isValidAdminSecurityConfig(incoming()) &&
+        incoming().updatedBy == request.auth.token.email &&
+        incoming().version == existing().version + 1 &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'codeHash', 'version', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION: /attempts/{attemptId}
+    // Immutable exam history records
+    // =========================================================================
+    match /attempts/{attemptId} {
+      allow get: if isVerifiedUser() && isValidId(attemptId) && (
+        isAdmin() || existing().uid == request.auth.uid
+      );
+      allow list: if isVerifiedUser() && (
+        isAdmin() || resource.data.uid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(attemptId) &&
+        isValidAttempt(incoming()) &&
+        exists(/databases/$(database)/documents/candidates/$(request.auth.uid)) &&
+        isCandidateEligible(get(/databases/$(database)/documents/candidates/$(request.auth.uid)).data) &&
+        getAfter(/databases/$(database)/documents/candidates/$(request.auth.uid)).data.lastAttemptAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(attemptId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /questions/{questionId}
+    // Shared exam bank
+    // =========================================================================
+    match /questions/{questionId} {
+      allow get: if isVerifiedUser() && isValidId(questionId) && (
+        isAdmin() || existing().active == true
+      );
+      allow list: if isVerifiedUser() && (
+        isAdmin() || resource.data.active == true
+      );
+
+      allow create: if isAdmin() &&
+        isValidId(questionId) &&
+        isValidQuestion(incoming()) &&
+        incoming().updatedBy == request.auth.token.email;
+
+      allow update: if isAdmin() &&
+        isValidId(questionId) &&
+        isValidQuestion(incoming()) &&
+        incoming().updatedBy == request.auth.token.email &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'prompt', 'choices', 'correctIndex',
+          'category', 'active', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+  }
+}

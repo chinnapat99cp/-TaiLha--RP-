@@ -1,0 +1,348 @@
+{
+  "entities": {
+    "Candidate": {
+      "title": "Candidate Registration",
+      "description": "Candidate profile, registration details, exam summary, and 7-day retake cooldown tracking.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "characterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rankTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastAttemptAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "retakeAllowedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cooldownOverrideBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "cooldownOverrideAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "totalAttempts": {
+          "type": "integer"
+        },
+        "bestScore": {
+          "type": "integer"
+        },
+        "hasPassed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "characterName",
+        "rankTitle",
+        "registeredAt",
+        "updatedAt",
+        "lastAttemptAt",
+        "retakeAllowedAt",
+        "cooldownOverrideBy",
+        "cooldownOverrideAt",
+        "totalAttempts",
+        "bestScore",
+        "hasPassed"
+      ]
+    },
+    "AdminRegistration": {
+      "title": "Admin Registration",
+      "description": "Supervisor/admin registration dossier strictly restricted to the Owner role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "positionTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "revoked"]
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "positionTitle",
+        "note",
+        "status",
+        "registeredAt",
+        "updatedAt",
+        "reviewedBy",
+        "reviewedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "Approved Admin Role",
+      "description": "Authoritative RBAC entry granting admin permissions, managed exclusively by Owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "grantedAt"]
+    },
+    "ExamAttempt": {
+      "title": "Exam Attempt",
+      "description": "Immutable exam submission record tied to a candidate account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "candidateName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "decreeNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "answers": {
+          "type": "array",
+          "description": "Selected choice indices (-1 if unanswered)"
+        },
+        "correctIndices": {
+          "type": "array",
+          "description": "Correct choice indices at submission time"
+        },
+        "questionIds": {
+          "type": "array",
+          "description": "Question IDs evaluated in this attempt"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "timedOut": {
+          "type": "boolean"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "candidateName",
+        "decreeNumber",
+        "answers",
+        "correctIndices",
+        "questionIds",
+        "score",
+        "totalQuestions",
+        "passed",
+        "durationSeconds",
+        "timedOut",
+        "submittedAt"
+      ]
+    },
+    "ExamQuestion": {
+      "title": "Exam Question",
+      "description": "Question bank item managed by Admins and Owner.",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "choices": {
+          "type": "array"
+        },
+        "correctIndex": {
+          "type": "integer"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["structure", "banner", "ethics"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "order",
+        "prompt",
+        "choices",
+        "correctIndex",
+        "category",
+        "active",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminSecurityConfig": {
+      "title": "Admin Verification Passcode Config",
+      "description": "SHA-256 salted hash of the Owner-defined admin verification code, readable only by Owner and appointed Admins.",
+      "type": "object",
+      "properties": {
+        "codeHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer"
+        },
+        "updatedBy": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["codeHash", "version", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/Candidate" },
+      "description": "Candidate registrations, exam statistics, and 7-day cooldown state."
+    },
+    "/admin_registrations/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRegistration" },
+      "description": "Admin registration records strictly isolated for Owner review."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Approved admin role entries managed exclusively by Owner."
+    },
+    "/admin_security/{configId}": {
+      "schema": { "$ref": "#/entities/AdminSecurityConfig" },
+      "description": "Owner-defined admin verification code hash accessible only to Owner and appointed Admins."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "Immutable candidate exam history records."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/ExamQuestion" },
+      "description": "Shared Imperial Academy Rank 9 exam question bank."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "สำนักศึกษาหลวง — แบบทดสอบขุนนางขั้น 9",
+  "description": "ระบบลงทะเบียน เข้าสอบ และประกาศผลสอบเลื่อนขั้นขุนนางขั้น 9 แห่งสำนักศึกษาหลวง พร้อมระบบตรวจทานเฉลยและแผงผู้ดูแล",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

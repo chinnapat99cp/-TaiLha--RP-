@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบสำนักศึกษาหลวง — ขุนนางขั้น 9 และผู้ดูแล</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="bc56e56bbce3041b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jade-field': '#1C3528',
+        'jade-deep': '#12241B',
+        'jade-mist': '#7A8B7C',
+        'bronze-gold': '#8C7A4B',
+        'seal-red': '#8C171B',
+        'success': '#1E5631',
+        'on-success': '#FFFFFF',
+        'light-primary': '#062014',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C3528',
+        'light-on-primary-container': '#E2EFE7',
+        'light-secondary': '#6D5D31',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5DEA6',
+        'light-on-secondary-container': '#3C2F07',
+        'light-tertiary': '#8C171B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD7',
+        'light-on-tertiary-container': '#410004',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#162A20',
+        'light-on-background': '#F4F3F1',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#DEE4DE',
+        'light-on-surface-variant': '#424844',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C2C8C2',
+        'dark-primary': '#B1CDBB',
+        'dark-on-primary': '#1C3528',
+        'dark-primary-container': '#1C3528',
+        'dark-on-primary-container': '#E2EFE7',
+        'dark-secondary': '#DAC58F',
+        'dark-on-secondary': '#3C2F07',
+        'dark-secondary-container': '#54451B',
+        'dark-on-secondary-container': '#F5DEA6',
+        'dark-tertiary': '#FFB3AD',
+        'dark-on-tertiary': '#68000A',
+        'dark-tertiary-container': '#68000A',
+        'dark-on-tertiary-container': '#FFDAD7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#1A1C1B',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1F201F',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#424844',
+        'dark-on-surface-variant': '#C2C8C2',
+        'dark-outline': '#8C928D',
+        'dark-outline-variant': '#424844',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Serif Thai"', 'sans-serif'],
+        'headline': ['"Noto Serif Thai"', 'sans-serif'],
+        'title': ['"Sarabun"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Sarabun"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .imperial-cloud-bg {
+      background-color: #162A20;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(122, 139, 124, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(140, 122, 75, 0.12) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='180' height='120' viewBox='0 0 180 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237A8B7C' stroke-opacity='0.18' stroke-width='1.4'%3E%3Cpath d='M18 42c8-10 24-10 32 0 6-4 16-2 19 5 8 1 13 9 10 16-3 7-11 10-18 8H24c-10 0-16-8-14-17 1-5 4-9 8-12z'/%3E%3Cpath d='M108 82c7-8 20-8 27 0 5-3 13-1 16 4 7 1 11 8 8 14-2 6-9 8-15 7h-31c-8 0-14-7-12-15 1-4 3-7 7-10z'/%3E%3Cpath d='M135 22c5-6 14-6 19 0 4-2 10-1 12 3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .paper-grain {
+      background-image: radial-gradient(rgba(140, 122, 75, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen imperial-cloud-bg text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen py-gutter-lg px-gutter-md md:py-section md:px-gutter-xl flex flex-col items-center justify-start gap-gutter-lg">
+
+    <!-- Top Ceremonial Masthead (shared shell) -->
+    <header class="w-full max-w-4xl flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-jade-deep border border-bronze-gold text-light-on-primary-container">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราสำนักศึกษาหลวง" class="w-10 h-10 rounded-full object-cover border border-bronze-gold shrink-0" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-primary-container">สำนักศึกษาหลวง</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container">ลงทะเบียนเข้าสอบและระบบผู้ดูแล</span>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-sm border border-bronze-gold bg-jade-field">
+        <span class="material-symbols-outlined text-light-secondary-container text-title-md" aria-hidden="true">verified</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary-container">เกณฑ์ผ่าน 11/15</span>
+      </div>
+    </header>
+
+    <!-- Main Xuan-Paper Login Card -->
+    <main class="w-full max-w-4xl bg-light-surface paper-grain border-2 border-bronze-gold rounded-md p-gutter-lg md:p-gutter-xl shadow-lg">
+      <div class="border border-light-outline-variant rounded p-gutter-md md:p-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column: Refined Imperial Academy Emblem & Hall Info -->
+        <aside class="md:col-span-5 flex flex-col items-center text-center gap-gutter-md p-gutter-lg rounded bg-jade-field border border-bronze-gold text-light-on-primary-container">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1Ot_R0g7jfu-5AZq3DNz_oFXZM4158erQRuojkQTPJHAzRh4lI1d2LFlTB7we-WdCZqxIGVBCEOLWcrH_X-aReIpwZVrO7hzLatK2ukRGTiNntAhLc4IHbpsAsoxeCDh7zDAS8zWdz1dY3Okzhay-NQsBR1wjJNDlunC-n1bBG8SKbpUUqkL54EeXBqukNezNdzpCIo2x09xjHvZsVFLdLh3tDsjA6mVjSENp4h5rlQj6CuOThp9IvTL0_B-u1-kKDjxUyBjk0xmH" alt="ธงตราสำนักศึกษาหลวง Imperial Academy" class="w-40 md:w-48 h-auto object-contain rounded-sm" data-stitch-original-src="c4dd420eeee63081===../../images/imperial_academy_emblem_refined.jpg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary-container text-balance">
+              หอสอบสำนักศึกษาหลวง
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-secondary-container text-pretty">
+              การสอบเลื่อนขั้นขุนนางระดับ 9 (15 ข้อ • เกณฑ์ผ่าน 11 คะแนนขึ้นไป)
+            </p>
+          </div>
+          <div class="w-full pt-gutter-sm border-t border-bronze-gold flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary-container text-title-md" aria-hidden="true">shield_person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container">รองรับทั้งผู้เข้าสอบและผู้ดูแลระบบ</span>
+          </div>
+        </aside>
+
+        <!-- Right Column: Role Tabs + Forms -->
+        <section class="md:col-span-7 flex flex-col gap-gutter-lg">
+
+          <!-- Role Switcher Tabs -->
+          <div role="tablist" aria-label="เลือกประเภทการเข้าสู่ระบบ" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
+            <button id="tab-candidate" role="tab" aria-selected="true" aria-controls="panel-candidate" type="button" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg">ผู้เข้าสอบ</span>
+            </button>
+
+            <button id="tab-admin" role="tab" aria-selected="false" aria-controls="panel-admin" type="button" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-transparent text-light-on-surface-variant border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-lg">ระบบผู้ดูแล</span>
+            </button>
+          </div>
+
+          <!-- PANEL 1: CANDIDATE LOGIN / PASSWORD SETUP -->
+          <form id="panel-candidate" role="tabpanel" aria-labelledby="tab-candidate" class="flex flex-col gap-gutter-md" novalidate>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                ลงชื่อเข้าสอบขุนนางขั้น 9
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                กรอกชื่อตัวละครในเกมและตั้งรหัสผ่านสำหรับใช้งานบนเว็บ เพื่อบันทึกประวัติการสอบของท่าน
+              </p>
+            </div>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ชื่อตัวละครในเกม</span>
+              <input id="login-char-name" type="text" placeholder="ชื่อใน Roblox" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ตั้งรหัสผ่านสำหรับใช้งานในเว็บ</span>
+              <div class="relative flex items-center">
+                <input id="login-char-password" type="password" placeholder="ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร" required class="w-full pr-11 px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" data-toggle-password="login-char-password" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-2 p-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ใช้สำหรับยืนยันตัวตนเมื่อกลับมาดูผลสอบในเว็บ</span>
+            </label>
+
+            <div id="candidate-feedback" hidden class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container border border-light-error flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+              <span id="candidate-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+            </div>
+
+            <button id="btn-candidate-login" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+              <span data-design-text-token="label-lg">บันทึกข้อมูลและเข้าสู่ระบบ</span>
+            </button>
+
+            <div id="candidate-logged-in-panel" hidden class="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="candidate-welcome-name" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-secondary-container">ลงทะเบียนสำเร็จ</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm">พร้อมสอบ</span>
+              </div>
+              <a href="../imperial-academy-exam/ImperialAcademyExam.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_document</span>
+                <span data-design-text-token="label-lg">เข้าสู่ห้องสอบ (15 ข้อ)</span>
+              </a>
+            </div>
+          </form>
+
+          <!-- PANEL 2: ADMIN / SUPERVISOR LOGIN -->
+          <form id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" class="flex flex-col gap-gutter-md" hidden novalidate>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                เข้าสู่ระบบผู้ดูแลสำนักศึกษาหลวง
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                สำหรับอาจารย์ผู้คุมสอบหรือผู้ดูแลเกม เพื่อตรวจสอบรายชื่อผู้สอบผ่านและจัดการคลังข้อสอบ
+              </p>
+            </div>
+
+            <label data-component-id="input-field-admin-user" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ชื่อบัญชีผู้ดูแล</span>
+              <input id="admin-username" type="text" placeholder="เช่น admin หรือ รหัสอาจารย์ผู้คุมสอบ" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <label data-component-id="input-field-admin-pass" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">รหัสผ่านผู้ดูแลระบบ</span>
+              <div class="relative flex items-center">
+                <input id="admin-password" type="password" placeholder="กรอกรหัสผ่านผู้ดูแล" required class="w-full pr-11 px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" data-toggle-password="admin-password" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-2 p-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <div id="admin-feedback" hidden class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container border border-light-error flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+              <span id="admin-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+            </div>
+
+            <button id="btn-admin-login" data-component-id="button-seal" data-component-type="button" data-component-variant="destructive" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-tertiary text-light-on-tertiary border border-light-tertiary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg">เข้าสู่ระบบผู้ดูแล</span>
+            </button>
+
+            <!-- Inline Admin Preview Panel (shown after admin login) -->
+            <div id="admin-logged-in-panel" hidden class="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-secondary-container">ยืนยันสิทธิ์ผู้ดูแลระบบสำเร็จ</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm">ออนไลน์</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary-container">
+                ขณะนี้มีข้อสอบในระบบ 15 ข้อ (เกณฑ์ผ่าน 11 คะแนน) ท่านสามารถตรวจสอบหน้าแบบทดสอบหรือหน้าประกาศผลสอบผ่านได้ทันที
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                <a href="../imperial-academy-exam/ImperialAcademyExam.html" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">ไปยังหน้าข้อสอบ</a>
+                <a href="../imperial-academy-pass-result/ImperialAcademyPassResult.html" class="px-gutter-md py-gutter-xs rounded bg-light-surface text-light-on-surface border border-bronze-gold font-label text-label-sm">ดูตัวอย่างหน้าสอบผ่าน</a>
+              </div>
+            </div>
+          </form>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Subtle Footer (shared shell) -->
+    <footer class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-gutter-sm px-gutter-sm text-light-on-background">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">สำนักศึกษาหลวง • ระบบทดสอบเลื่อนขั้นขุนนางขั้น 9</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">แบบทดสอบ 15 ข้อ • เกณฑ์ผ่าน 11 คะแนน</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabCandidate = document.getElementById('tab-candidate');
+      const tabAdmin = document.getElementById('tab-admin');
+      const panelCandidate = document.getElementById('panel-candidate');
+      const panelAdmin = document.getElementById('panel-admin');
+
+      const candidateFeedback = document.getElementById('candidate-feedback');
+      const candidateFeedbackText = document.getElementById('candidate-feedback-text');
+      const adminFeedback = document.getElementById('admin-feedback');
+      const adminFeedbackText = document.getElementById('admin-feedback-text');
+      const adminLoggedInPanel = document.getElementById('admin-logged-in-panel');
+
+      function switchTab(role) {
+        const isCandidate = role === 'candidate';
+        tabCandidate.setAttribute('aria-selected', String(isCandidate));
+        tabAdmin.setAttribute('aria-selected', String(!isCandidate));
+
+        panelCandidate.hidden = !isCandidate;
+        panelAdmin.hidden = isCandidate;
+
+        const activeClasses = 'flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change';
+        const inactiveClasses = 'flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-transparent text-light-on-surface-variant border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high';
+
+        tabCandidate.className = isCandidate ? activeClasses : inactiveClasses;
+        tabAdmin.className = !isCandidate ? activeClasses : inactiveClasses;
+      }
+
+      tabCandidate.addEventListener('click', () => switchTab('candidate'));
+      tabAdmin.addEventListener('click', () => switchTab('admin'));
+
+      // Password visibility toggles
+      document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-password');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.textContent = isPwd ? 'visibility_off' : 'visibility';
+        });
+      });
+
+      // Candidate form submit
+      panelCandidate.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById('login-char-name').value.trim();
+        const passVal = document.getElementById('login-char-password').value;
+
+        if (!nameVal) {
+          candidateFeedback.hidden = false;
+          candidateFeedbackText.textContent = 'กรุณาระบุชื่อตัวละครในเกมก่อนเข้าสู่ระบบ';
+          return;
+        }
+        if (passVal.length < 4) {
+          candidateFeedback.hidden = false;
+          candidateFeedbackText.textContent = 'กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร';
+          return;
+        }
+
+        candidateFeedback.hidden = true;
+        try {
+          sessionStorage.setItem('imperial_candidate_name', nameVal);
+        } catch (err) {
+          // Ignore storage error in sandboxed preview
+        }
+        const welcomeEl = document.getElementById('candidate-welcome-name');
+        if (welcomeEl) welcomeEl.textContent = 'ยินดีต้อนรับ: ' + nameVal;
+        const panelEl = document.getElementById('candidate-logged-in-panel');
+        if (panelEl) panelEl.hidden = false;
+      });
+
+      // Admin form submit
+      panelAdmin.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const adminUser = document.getElementById('admin-username').value.trim();
+        const adminPass = document.getElementById('admin-password').value;
+
+        if (!adminUser || !adminPass) {
+          adminFeedback.hidden = false;
+          adminFeedbackText.textContent = 'กรุณากรอกชื่อบัญชีและรหัสผ่านผู้ดูแลระบบให้ครบถ้วน';
+          adminLoggedInPanel.hidden = true;
+          return;
+        }
+
+        adminFeedback.hidden = true;
+        adminLoggedInPanel.hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>

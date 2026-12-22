@@ -1,0 +1,829 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบสำนักศึกษาหลวง — การสอบเลื่อนขั้นขุนนางขั้น 9</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="bc56e56bbce3041b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jade-field': '#1C3528',
+        'jade-deep': '#12241B',
+        'jade-mist': '#7A8B7C',
+        'bronze-gold': '#8C7A4B',
+        'seal-red': '#8C171B',
+        'success': '#1E5631',
+        'on-success': '#FFFFFF',
+        'light-primary': '#062014',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C3528',
+        'light-on-primary-container': '#E2EFE7',
+        'light-secondary': '#6D5D31',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5DEA6',
+        'light-on-secondary-container': '#3C2F07',
+        'light-tertiary': '#8C171B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD7',
+        'light-on-tertiary-container': '#410004',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#162A20',
+        'light-on-background': '#F4F3F1',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#DEE4DE',
+        'light-on-surface-variant': '#424844',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C2C8C2',
+        'dark-primary': '#B1CDBB',
+        'dark-on-primary': '#1C3528',
+        'dark-primary-container': '#1C3528',
+        'dark-on-primary-container': '#E2EFE7',
+        'dark-secondary': '#DAC58F',
+        'dark-on-secondary': '#3C2F07',
+        'dark-secondary-container': '#54451B',
+        'dark-on-secondary-container': '#F5DEA6',
+        'dark-tertiary': '#FFB3AD',
+        'dark-on-tertiary': '#68000A',
+        'dark-tertiary-container': '#68000A',
+        'dark-on-tertiary-container': '#FFDAD7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#1A1C1B',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1F201F',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#424844',
+        'dark-on-surface-variant': '#C2C8C2',
+        'dark-outline': '#8C928D',
+        'dark-outline-variant': '#424844',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Serif Thai"', 'sans-serif'],
+        'headline': ['"Noto Serif Thai"', 'sans-serif'],
+        'title': ['"Sarabun"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Sarabun"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    /* Auspicious cloud pattern matching the Imperial Academy emblem background */
+    .imperial-cloud-bg {
+      background-color: #162A20;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(122, 139, 124, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(140, 122, 75, 0.12) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='180' height='120' viewBox='0 0 180 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237A8B7C' stroke-opacity='0.18' stroke-width='1.4'%3E%3Cpath d='M18 42c8-10 24-10 32 0 6-4 16-2 19 5 8 1 13 9 10 16-3 7-11 10-18 8H24c-10 0-16-8-14-17 1-5 4-9 8-12z'/%3E%3Cpath d='M108 82c7-8 20-8 27 0 5-3 13-1 16 4 7 1 11 8 8 14-2 6-9 8-15 7h-31c-8 0-14-7-12-15 1-4 3-7 7-10z'/%3E%3Cpath d='M135 22c5-6 14-6 19 0 4-2 10-1 12 3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .paper-grain {
+      background-image: radial-gradient(rgba(140, 122, 75, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .seal-stamp {
+      transform: rotate(-6deg);
+      box-shadow: inset 0 0 0 2px #8C171B;
+    }
+  </style>
+</head>
+<body class="min-h-screen imperial-cloud-bg text-light-on-surface font-body antialiased">
+
+  <!-- Outer Imperial Jade Frame -->
+  <div class="min-h-screen py-gutter-lg px-gutter-md md:py-section md:px-gutter-xl flex flex-col items-center justify-start gap-gutter-lg">
+
+    <!-- Top Ceremonial Masthead -->
+    <header class="w-full max-w-4xl flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-jade-deep border border-bronze-gold text-light-on-primary-container">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราสำนักศึกษาหลวง" class="w-10 h-10 rounded-full object-cover border border-bronze-gold shrink-0" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-primary-container">สำนักศึกษาหลวง</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container">การสอบเลื่อนขั้นขุนนางระดับ 9</span>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-sm border border-bronze-gold bg-jade-field">
+        <span class="material-symbols-outlined text-light-secondary-container text-title-md" aria-hidden="true">verified</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary-container">เกณฑ์ผ่าน 11/15</span>
+      </div>
+    </header>
+
+    <!-- Main Xuan-Paper Examination Sheet -->
+    <main class="w-full max-w-4xl bg-light-surface paper-grain border-2 border-bronze-gold rounded-md p-gutter-lg md:p-gutter-xl shadow-lg">
+      <!-- Inner double hairline border -->
+      <div class="border border-light-outline-variant rounded p-gutter-md md:p-gutter-xl">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: WELCOME & CANDIDATE ENTRY                         -->
+        <!-- ========================================================= -->
+        <section id="view-welcome" class="flex flex-col gap-gutter-xl">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+            <!-- Academy Banner Emblem -->
+            <div class="md:col-span-4 flex flex-col items-center justify-center p-gutter-md rounded bg-jade-field border border-bronze-gold">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1Ot_R0g7jfu-5AZq3DNz_oFXZM4158erQRuojkQTPJHAzRh4lI1d2LFlTB7we-WdCZqxIGVBCEOLWcrH_X-aReIpwZVrO7hzLatK2ukRGTiNntAhLc4IHbpsAsoxeCDh7zDAS8zWdz1dY3Okzhay-NQsBR1wjJNDlunC-n1bBG8SKbpUUqkL54EeXBqukNezNdzpCIo2x09xjHvZsVFLdLh3tDsjA6mVjSENp4h5rlQj6CuOThp9IvTL0_B-u1-kKDjxUyBjk0xmH" alt="ธงตราสำนักศึกษาหลวง Imperial Academy" class="w-36 md:w-44 h-auto object-contain rounded-sm" data-stitch-original-src="c4dd420eeee63081===../../images/imperial_academy_emblem_refined.jpg">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container mt-gutter-sm text-center">ตราประจำสำนักศึกษาหลวง</span>
+            </div>
+
+            <!-- Title & Exam Rules -->
+            <div class="md:col-span-8 flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">สำนักศึกษาหลวง • ข้อสอบราชการ</span>
+                <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+                  แบบทดสอบเลื่อนขั้นขุนนางขั้น 9
+                </h1>
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                  สำหรับเจ้าหน้าที่ผู้เข้าสอบประเมินความรู้และธรรมเนียมราชสำนัก เพื่อรับการแต่งตั้งขึ้นเป็นขุนนางขั้น 9
+                </p>
+              </div>
+
+              <!-- Rules Summary Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">จำนวนข้อสอบ</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">15 ข้อ</span>
+                </div>
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">รูปแบบคำตอบ</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">4–5 ตัวเลือก</span>
+                </div>
+                <div class="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">เกณฑ์สอบผ่าน</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-secondary-container tabular-nums">11+ คะแนน</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candidate Registration Form -->
+          <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+            <div class="flex-1">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">นามผู้เข้าสอบ (ชื่อในเกม)</span>
+                <input id="candidate-name" type="text" placeholder="ระบุนามหรือยศตำแหน่งของท่าน" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-bright text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+            </div>
+
+            <button id="btn-start-exam" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_document</span>
+              <span data-design-text-token="label-lg">เริ่มทำข้อสอบ</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: ACTIVE EXAMINATION SHEET                          -->
+        <!-- ========================================================= -->
+        <section id="view-exam" class="flex flex-col gap-gutter-lg" hidden>
+          <!-- Exam Header & Progress -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราสำนักศึกษาหลวง" class="w-11 h-11 rounded-full object-cover border border-bronze-gold shrink-0" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+              <div class="flex flex-col">
+                <span id="exam-candidate-display" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">ผู้เข้าสอบ: เจ้าหน้าที่ฝึกหัด</span>
+                <span id="exam-progress-text" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">ตอบแล้ว 0 จาก 15 ข้อ</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="mono-md" id="question-counter-badge" class="px-gutter-md py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container border border-bronze-gold font-mono text-mono-md tabular-nums">
+                ข้อ 01 / 15
+              </span>
+            </div>
+          </div>
+
+          <!-- 15-Question Quick Navigator -->
+          <nav aria-label="ตัวนำทางข้อสอบ" class="flex flex-col gap-gutter-xs">
+            <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-15 gap-gutter-xs" style="grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));">
+              <!-- Populated by JS -->
+            </div>
+          </nav>
+
+          <!-- Question & Choices Area -->
+          <div class="py-gutter-md">
+            <fieldset id="question-fieldset" data-component-id="radio-standard" data-component-type="radio" data-component-variant="standard" class="flex flex-col gap-gutter-sm w-full">
+              <legend id="question-prompt" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-md text-pretty">
+                <!-- Populated by JS -->
+              </legend>
+              <div id="choices-container" class="flex flex-col gap-gutter-sm">
+                <!-- Populated by JS -->
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Inline Warning if submitting incomplete -->
+          <div id="incomplete-notice" hidden class="p-gutter-md rounded bg-light-error-container text-light-on-error-container border border-light-error flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+            <span id="incomplete-notice-text" data-design-text-token="body-md" class="font-body text-body-md">กรุณาตอบคำถามให้ครบทั้ง 15 ข้อก่อนส่งกระดาษคำตอบ</span>
+          </div>
+
+          <!-- Exam Footer Controls -->
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <button id="btn-prev" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg">ข้อก่อนหน้า</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button id="btn-next" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+                <span data-design-text-token="label-lg">ข้อถัดไป</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+
+              <button id="btn-submit" data-component-id="button-seal" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-tertiary text-light-on-tertiary border border-light-tertiary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">approval</span>
+                <span data-design-text-token="label-lg">ส่งกระดาษคำตอบ</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: OFFICIAL RESULT & IMPERIAL DECREE                 -->
+        <!-- ========================================================= -->
+        <section id="view-result" class="flex flex-col gap-gutter-xl" hidden>
+          <div class="flex flex-col md:flex-row items-center justify-between gap-gutter-lg pb-gutter-lg border-b border-light-outline-variant">
+            <div class="flex items-center gap-gutter-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1Ot_R0g7jfu-5AZq3DNz_oFXZM4158erQRuojkQTPJHAzRh4lI1d2LFlTB7we-WdCZqxIGVBCEOLWcrH_X-aReIpwZVrO7hzLatK2ukRGTiNntAhLc4IHbpsAsoxeCDh7zDAS8zWdz1dY3Okzhay-NQsBR1wjJNDlunC-n1bBG8SKbpUUqkL54EeXBqukNezNdzpCIo2x09xjHvZsVFLdLh3tDsjA6mVjSENp4h5rlQj6CuOThp9IvTL0_B-u1-kKDjxUyBjk0xmH" alt="ธงตราสำนักศึกษาหลวง" class="w-24 h-auto rounded-sm border border-bronze-gold shrink-0" data-stitch-original-src="c4dd420eeee63081===../../images/imperial_academy_emblem_refined.jpg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">ประกาศผลสอบสำนักศึกษาหลวง</span>
+                <h2 id="result-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
+                  <!-- Populated by JS -->
+                </h2>
+                <p id="result-candidate-line" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">
+                  <!-- Populated by JS -->
+                </p>
+              </div>
+            </div>
+
+            <!-- Cinnabar / Jade Official Stamp -->
+            <div id="result-stamp" class="seal-stamp px-gutter-lg py-gutter-md rounded border-2 border-light-tertiary text-light-tertiary flex flex-col items-center justify-center shrink-0">
+              <span id="result-stamp-text" data-design-text-token="headline-md" class="font-headline text-headline-md">ผ่านเกณฑ์</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ตราสำนักศึกษาหลวง</span>
+            </div>
+          </div>
+
+          <!-- Score Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">คะแนนที่ได้</span>
+              <span id="result-score-value" data-design-text-token="display-lg" class="font-mono text-display-lg-mobile md:text-display-lg text-light-on-surface tabular-nums">12 / 15</span>
+            </div>
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">เกณฑ์มาตรฐาน</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">11 คะแนนขึ้นไป</span>
+            </div>
+            <div id="result-rank-card" class="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">ผลการพิจารณา</span>
+              <span id="result-rank-text" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-secondary-container">เลื่อนขั้นขุนนางขั้น 9</span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <button id="btn-toggle-review" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">history_edu</span>
+              <span data-design-text-token="label-lg">ตรวจทานคำตอบและเฉลย</span>
+            </button>
+
+            <button id="btn-retry" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg">สอบใหม่อีกครั้ง</span>
+            </button>
+          </div>
+
+          <!-- Expandable Answer Review -->
+          <div id="answer-review-list" hidden class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-gutter-sm px-gutter-sm text-light-on-background">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">สำนักศึกษาหลวง • ระบบทดสอบเลื่อนขั้นขุนนางขั้น 9</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">แบบทดสอบ 15 ข้อ • เกณฑ์ผ่าน 11 คะแนน</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const THAI_CHOICE_LABELS = ['ก', 'ข', 'ค', 'ง', 'จ'];
+
+      // 15 Questions (4-5 choices each) for Manchu / Qing Dynasty Imperial Academy Rank 9 Exam
+      const QUESTIONS = [
+        {
+          id: 1,
+          prompt: 'สำนักศึกษาหลวงมีบทบาทสำคัญที่สุดในด้านใดของระบบราชการ?',
+          choices: [
+            'อบรมสั่งสอนและคัดเลือกบัณฑิตเข้าสู่ทำเนียบขุนนาง',
+            'จัดเก็บภาษีอากรและดูแลคลังหลวง',
+            'บัญชาการกองทัพและป้องกันชายแดน',
+            'ตัดสินคดีความอาญาทั่วราชอาณาจักร'
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 2,
+          prompt: 'อักษรจีนกลางตราประจำสำนักศึกษาหลวง 「學」 มีความหมายตรงกับข้อใด?',
+          choices: [
+            'การศึกสงครามและยุทธศาสตร์',
+            'การศึกษาเล่าเรียนและวิชาการ',
+            'การคลังและจัดเก็บภาษี',
+            'การตัดสินคดีความอาญา',
+            'การทูตและราชบรรณาการ'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 3,
+          prompt: 'ในระบบทำเนียบขุนนาง 9 ขั้นของราชสำนัก ขุนนางขั้น 9 แบ่งออกเป็นกี่ระดับย่อย?',
+          choices: [
+            'แบ่งเป็น 2 ระดับ คือ ขั้น 9 เอก และขั้น 9 โท',
+            'แบ่งเป็น 3 ระดับ คือ ต้น กลาง และปลาย',
+            'มีเพียงระดับเดียว ไม่มีขั้นย่อย',
+            'แบ่งเป็น 4 ระดับ ตามกองธงสังกัด'
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 4,
+          prompt: 'ลูกแก้วประดับยอดหมวก (ติ่งจื่อ) ของขุนนางขั้น 9 ในสมัยราชวงศ์ชิง ทำจากวัสดุใด?',
+          choices: [
+            'ทับทิมสีแดงสด',
+            'ปะการังแดงลายดอก',
+            'ไพลินสีน้ำเงินเข้ม',
+            'หยกขาวแกะสลัก',
+            'ทองเหลืองสลักลายกลวง (โล่วฮวาจินติ่ง)'
+          ],
+          correctIndex: 4
+        },
+        {
+          id: 5,
+          prompt: 'ในระบบหกกรม (ลิ่วปู้) ของราชสำนัก กรมใดมีหน้าที่ดูแลการแต่งตั้ง โยกย้าย และประเมินผลงานขุนนาง?',
+          choices: [
+            'กรมคลัง (ฮู่ปู้)',
+            'กรมพิธีการ (หลี่ปู้)',
+            'กรมขุนนาง (ลี่ปู้)',
+            'กรมกลาโหม (ปิงปู้)'
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 6,
+          prompt: 'ระบบ "แปดกองธง" (ปาฉี) ของชาวแมนจู ใช้สีหลัก 4 สีใดเป็นสัญลักษณ์ประจำกองธง?',
+          choices: [
+            'เหลือง ขาว แดง น้ำเงิน',
+            'เขียว ดำ ทอง ม่วง',
+            'แดง ดำ ขาว เขียว',
+            'น้ำเงิน ทอง เงิน ส้ม',
+            'ขาว ม่วง แดง เทา'
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 7,
+          prompt: 'คำว่า "ซิ่วไฉ" (秀才) หรือ "เซิงหยวน" ในระบบการศึกษาสมัยชิง หมายถึงผู้ใด?',
+          choices: [
+            'ผู้สอบได้อันดับหนึ่งในการสอบหน้าพระที่นั่ง',
+            'ผู้สอบผ่านระดับท้องถิ่นเบื้องต้นและมีสิทธิ์เข้าศึกษาต่อในสำนักศึกษาหลวง',
+            'เสนาบดีกรมพิธีการ',
+            'แม่ทัพผู้บัญชาการกองธง'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 8,
+          prompt: 'ชุดตำราหลัก "สี่ตำรา ห้าคัมภีร์" (ซื่อซู อู่จิง) ในสำนักศึกษาหลวง ใช้เพื่อวัตถุประสงค์ใด?',
+          choices: [
+            'ใช้เป็นคู่มือการเดินเรือค้าขายกับต่างชาติ',
+            'ใช้เป็นตำราแพทย์หลวงประจำราชสำนัก',
+            'ใช้เป็นหลักสูตรการศึกษาและออกข้อสอบคัดเลือกขุนนาง',
+            'ใช้บันทึกบัญชีทรัพย์สินส่วนพระองค์',
+            'ใช้เป็นตำราพิชัยสงครามสำหรับกองทัพธงเขียว'
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 9,
+          prompt: 'ขุนนางขั้น 9 ในระดับท้องถิ่น (เช่น ผู้ช่วยนายอำเภอ หรือเสมียนศาล) มีหน้าที่หลักตามข้อใด?',
+          choices: [
+            'บังคับบัญชากองทัพใหญ่ในมณฑล',
+            'ดูแลงานสารบรรณ ทะเบียนราษฎร์ และการประสานงานราชการระดับรากหญ้า',
+            'ออกกฎหมายใหม่แทนองค์จักรพรรดิ',
+            'เจรจาสนธิสัญญากับทูตต่างประเทศ'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 10,
+          prompt: 'การสอบคัดเลือกขุนนางระดับมณฑล (เซียงซื่อ) ในสมัยชิง ผู้ที่สอบผ่านจะได้รับวุฒิใด?',
+          choices: [
+            'ถงเซิง (童生)',
+            'จวี่เหริน (舉人)',
+            'จ้วงหยวน (狀元)',
+            'ป่างเหยี่ยน (榜眼)',
+            'ทั่นฮวา (探花)'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 11,
+          prompt: 'เมื่อขุนนางขั้น 9 ได้รับคำสั่งหรือหนังสือราชการจากผู้บังคับบัญชา ควรปฏิบัติตามธรรมเนียมใด?',
+          choices: [
+            'เก็บไว้พิจารณาเป็นการส่วนตัวโดยไม่ต้องลงบันทึก',
+            'คารวะรับคำสั่งอย่างสำรวม ลงทะเบียนรับเรื่อง และดำเนินการตามกำหนดเวลา',
+            'ส่งต่อให้ผู้อื่นทำแทนโดยไม่แจ้งผู้บังคับบัญชา',
+            'แก้ไขข้อความในคำสั่งตามความเห็นส่วนตัวก่อนนำไปใช้'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 12,
+          prompt: 'ในการร่างหนังสือราชการหรือฎีกาในราชสำนัก ข้อใดคือหลักปฏิบัติที่ถูกต้อง?',
+          choices: [
+            'ใช้ภาษาสำนวนชาวบ้านเพื่อความรวดเร็ว',
+            'เขียนด้วยอักษรย่อส่วนตัวเพื่อประหยัดกระดาษ',
+            'ใช้ถ้อยคำสุภาพ ถูกต้องตามแบบแผนราชการ และตรวจสอบข้อเท็จจริงให้ครบถ้วน',
+            'ไม่ต้องระบุชื่อผู้ส่งและวันที่กำกับ',
+            'ใช้หมึกสีแดงเขียนเนื้อความทั้งหมดแทนหมึกดำ'
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 13,
+          prompt: 'หากพบการทุจริตเบี้ยหวัดหรือการเรียกรับสินบนในหน่วยงานระดับล่าง ขุนนางขั้น 9 ควรทำอย่างไร?',
+          choices: [
+            'เพิกเฉยเพื่อรักษาความสงบเรียบร้อย',
+            'รวบรวมพยานหลักฐานและรายงานตามลำดับชั้นต่อผู้บังคับบัญชาหรือผู้ตรวจการ',
+            'เรียกเก็บส่วนแบ่งเพิ่มเพื่อนำไปแจกจ่ายให้เท่ากัน',
+            'นำความลับราชการไปประกาศในตลาดโดยไม่มีหลักฐาน'
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 14,
+          prompt: 'หน่วยงานใดในราชสำนักที่มีหน้าที่ตรวจสอบความประพฤติและถวายฎีกาทัดทานการปฏิบัติหน้าที่ของขุนนาง?',
+          choices: [
+            'สำนักตรวจการ (ตูฉาเยี่ยน)',
+            'กรมโยธาธิการ (กงปู้)',
+            'สำนักดาราศาสตร์หลวง (ชินเทียนเจียน)',
+            'โรงพยาบาลหลวง (ไท่ยี่เยี่ยน)',
+            'สำนักม้าหลวง (ไท่ผูซื่อ)'
+          ],
+          correctIndex: 0
+        },
+        {
+          id: 15,
+          prompt: 'คุณธรรมข้อใดที่สำนักศึกษาหลวงถือเป็นหัวใจสำคัญที่สุดของผู้ที่จะก้าวขึ้นเป็นขุนนางขั้น 9?',
+          choices: [
+            'ความมั่งคั่งและฐานะทางตระกูล',
+            'ความซื่อสัตย์สุจริต ความเคารพธรรมเนียม และความรับผิดชอบต่อหน้าที่ราชการ',
+            'ความสามารถในการแต่งบทกวีเพื่อความบันเทิงเท่านั้น',
+            'การสะสมกำลังพลส่วนตัวไว้ในครอบครอง'
+          ],
+          correctIndex: 1
+        }
+      ];
+
+      const PASS_THRESHOLD = 11;
+
+      const state = {
+        candidateName: '',
+        currentIndex: 0,
+        answers: new Array(QUESTIONS.length).fill(null),
+        reviewOpen: false
+      };
+
+      // DOM elements
+      const viewWelcome = document.getElementById('view-welcome');
+      const viewExam = document.getElementById('view-exam');
+      const viewResult = document.getElementById('view-result');
+
+      const inputName = document.getElementById('candidate-name');
+      const btnStart = document.getElementById('btn-start-exam');
+
+      const examCandidateDisplay = document.getElementById('exam-candidate-display');
+      const examProgressText = document.getElementById('exam-progress-text');
+      const questionCounterBadge = document.getElementById('question-counter-badge');
+      const questionNavGrid = document.getElementById('question-nav-grid');
+      const questionPrompt = document.getElementById('question-prompt');
+      const choicesContainer = document.getElementById('choices-container');
+      const incompleteNotice = document.getElementById('incomplete-notice');
+      const incompleteNoticeText = document.getElementById('incomplete-notice-text');
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnSubmit = document.getElementById('btn-submit');
+
+      const resultHeading = document.getElementById('result-heading');
+      const resultCandidateLine = document.getElementById('result-candidate-line');
+      const resultStamp = document.getElementById('result-stamp');
+      const resultStampText = document.getElementById('result-stamp-text');
+      const resultScoreValue = document.getElementById('result-score-value');
+      const resultRankCard = document.getElementById('result-rank-card');
+      const resultRankText = document.getElementById('result-rank-text');
+      const btnToggleReview = document.getElementById('btn-toggle-review');
+      const btnRetry = document.getElementById('btn-retry');
+      const answerReviewList = document.getElementById('answer-review-list');
+
+      function showView(view) {
+        viewWelcome.hidden = view !== 'welcome';
+        viewExam.hidden = view !== 'exam';
+        viewResult.hidden = view !== 'result';
+      }
+
+      function renderNavGrid() {
+        questionNavGrid.innerHTML = '';
+        QUESTIONS.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = idx === state.currentIndex;
+          const isAnswered = state.answers[idx] !== null;
+
+          btn.className = 'h-9 rounded font-mono text-mono-md border transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold ';
+          if (isCurrent) {
+            btn.className += 'bg-light-primary text-light-on-primary border-bronze-gold';
+          } else if (isAnswered) {
+            btn.className += 'bg-light-secondary-container text-light-on-secondary-container border-bronze-gold';
+          } else {
+            btn.className += 'bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant hover:bg-light-surface-container';
+          }
+
+          btn.textContent = String(idx + 1);
+          btn.setAttribute('aria-label', 'ไปที่ข้อ ' + (idx + 1));
+          btn.addEventListener('click', () => {
+            state.currentIndex = idx;
+            incompleteNotice.hidden = true;
+            renderQuestion();
+          });
+          questionNavGrid.appendChild(btn);
+        });
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[state.currentIndex];
+        const answeredCount = state.answers.filter((a) => a !== null).length;
+
+        examProgressText.textContent = 'ตอบแล้ว ' + answeredCount + ' จาก ' + QUESTIONS.length + ' ข้อ';
+        const numStr = String(state.currentIndex + 1).padStart(2, '0');
+        questionCounterBadge.textContent = 'ข้อ ' + numStr + ' / ' + QUESTIONS.length;
+        questionPrompt.textContent = 'ข้อ ' + (state.currentIndex + 1) + '. ' + q.prompt;
+
+        choicesContainer.innerHTML = '';
+        q.choices.forEach((choiceText, cIdx) => {
+          const label = document.createElement('label');
+          label.className =
+            'flex items-center gap-gutter-md p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-light-surface-container hover:border-bronze-gold has-[:checked]:bg-light-secondary-container has-[:checked]:border-light-primary';
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'question-' + q.id;
+          radio.value = String(cIdx);
+          radio.checked = state.answers[state.currentIndex] === cIdx;
+          radio.className = 'text-light-primary border-light-outline focus:ring-bronze-gold';
+
+          radio.addEventListener('change', () => {
+            state.answers[state.currentIndex] = cIdx;
+            incompleteNotice.hidden = true;
+            renderNavGrid();
+            const updatedCount = state.answers.filter((a) => a !== null).length;
+            examProgressText.textContent = 'ตอบแล้ว ' + updatedCount + ' จาก ' + QUESTIONS.length + ' ข้อ';
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.setAttribute('data-design-text-token', 'body-lg');
+          textSpan.className = 'font-body text-body-lg text-light-on-surface';
+          textSpan.textContent = THAI_CHOICE_LABELS[cIdx] + '. ' + choiceText;
+
+          label.appendChild(radio);
+          label.appendChild(textSpan);
+          choicesContainer.appendChild(label);
+        });
+
+        btnPrev.disabled = state.currentIndex === 0;
+        btnNext.hidden = state.currentIndex === QUESTIONS.length - 1;
+
+        renderNavGrid();
+      }
+
+      function renderResult() {
+        let score = 0;
+        QUESTIONS.forEach((q, idx) => {
+          if (state.answers[idx] === q.correctIndex) {
+            score += 1;
+          }
+        });
+
+        const passed = score >= PASS_THRESHOLD;
+        const displayName = state.candidateName || 'เจ้าหน้าที่ผู้เข้าสอบ';
+
+        resultScoreValue.textContent = score + ' / ' + QUESTIONS.length;
+        resultCandidateLine.textContent = 'ผู้เข้าสอบ: ' + displayName;
+
+        if (passed) {
+          resultHeading.textContent = 'ผ่านการสอบเลื่อนขั้น';
+          resultStampText.textContent = 'สอบผ่าน';
+          resultStamp.className = 'seal-stamp px-gutter-lg py-gutter-md rounded border-2 border-success text-success flex flex-col items-center justify-center shrink-0';
+          resultStamp.style.boxShadow = 'inset 0 0 0 2px #1E5631';
+          resultRankCard.className = 'p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-xs';
+          resultRankText.className = 'font-headline text-headline-md text-light-on-secondary-container';
+          resultRankText.textContent = 'แต่งตั้งเป็นขุนนางขั้น 9';
+        } else {
+          resultHeading.textContent = 'ยังไม่ผ่านเกณฑ์';
+          resultStampText.textContent = 'ไม่ผ่านเกณฑ์';
+          resultStamp.className = 'seal-stamp px-gutter-lg py-gutter-md rounded border-2 border-light-tertiary text-light-tertiary flex flex-col items-center justify-center shrink-0';
+          resultStamp.style.boxShadow = 'inset 0 0 0 2px #8C171B';
+          resultRankCard.className = 'p-gutter-md rounded bg-light-error-container border border-light-error flex flex-col gap-gutter-xs';
+          resultRankText.className = 'font-headline text-headline-md text-light-on-error-container';
+          resultRankText.textContent = 'ต้องได้ 11 คะแนนขึ้นไป';
+        }
+
+        // Build review list
+        answerReviewList.innerHTML = '';
+        QUESTIONS.forEach((q, idx) => {
+          const userAns = state.answers[idx];
+          const isCorrect = userAns === q.correctIndex;
+
+          const item = document.createElement('div');
+          item.className = 'p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs';
+
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex items-start justify-between gap-gutter-sm';
+
+          const qTitle = document.createElement('p');
+          qTitle.className = 'font-title text-title-md text-light-on-surface';
+          qTitle.textContent = 'ข้อ ' + (idx + 1) + '. ' + q.prompt;
+
+          const badge = document.createElement('span');
+          badge.className = isCorrect
+            ? 'px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm shrink-0'
+            : 'px-gutter-sm py-gutter-xs rounded-sm bg-light-error text-light-on-error font-label text-label-sm shrink-0';
+          badge.textContent = isCorrect ? 'ถูกต้อง' : 'ผิด';
+
+          headerRow.appendChild(qTitle);
+          headerRow.appendChild(badge);
+          item.appendChild(headerRow);
+
+          const userLine = document.createElement('p');
+          userLine.className = 'font-body text-body-md text-light-on-surface-variant';
+          userLine.textContent =
+            'คำตอบของท่าน: ' +
+            (userAns !== null ? THAI_CHOICE_LABELS[userAns] + '. ' + q.choices[userAns] : 'ไม่ได้ตอบ');
+          item.appendChild(userLine);
+
+          if (!isCorrect) {
+            const correctLine = document.createElement('p');
+            correctLine.className = 'font-label text-label-lg text-light-primary';
+            correctLine.textContent = 'เฉลย: ' + THAI_CHOICE_LABELS[q.correctIndex] + '. ' + q.choices[q.correctIndex];
+            item.appendChild(correctLine);
+          }
+
+          answerReviewList.appendChild(item);
+        });
+      }
+
+      // Event Listeners
+      btnStart.addEventListener('click', () => {
+        state.candidateName = inputName.value.trim() || 'เจ้าหน้าที่ผู้เข้าสอบ';
+        examCandidateDisplay.textContent = 'ผู้เข้าสอบ: ' + state.candidateName;
+        state.currentIndex = 0;
+        incompleteNotice.hidden = true;
+        showView('exam');
+        renderQuestion();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          incompleteNotice.hidden = true;
+          renderQuestion();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        if (state.currentIndex < QUESTIONS.length - 1) {
+          state.currentIndex += 1;
+          incompleteNotice.hidden = true;
+          renderQuestion();
+        }
+      });
+
+      btnSubmit.addEventListener('click', () => {
+        const missingIndex = state.answers.findIndex((a) => a === null);
+        if (missingIndex !== -1) {
+          incompleteNotice.hidden = false;
+          incompleteNoticeText.textContent = 'ท่านยังไม่ได้ตอบข้อที่ ' + (missingIndex + 1) + ' กรุณาตอบให้ครบทั้ง 15 ข้อก่อนส่งกระดาษคำตอบ';
+          state.currentIndex = missingIndex;
+          renderQuestion();
+          return;
+        }
+        state.reviewOpen = false;
+        answerReviewList.hidden = true;
+        showView('result');
+        renderResult();
+      });
+
+      btnToggleReview.addEventListener('click', () => {
+        state.reviewOpen = !state.reviewOpen;
+        answerReviewList.hidden = !state.reviewOpen;
+      });
+
+      btnRetry.addEventListener('click', () => {
+        state.answers.fill(null);
+        state.currentIndex = 0;
+        state.reviewOpen = false;
+        answerReviewList.hidden = true;
+        incompleteNotice.hidden = true;
+        showView('welcome');
+      });
+    })();
+  </script>
+
+
+</body></html>

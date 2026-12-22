@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าแสดงผลคะแนนสอบผ่าน — สำนักศึกษาหลวง</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="bc56e56bbce3041b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jade-field': '#1C3528',
+        'jade-deep': '#12241B',
+        'jade-mist': '#7A8B7C',
+        'bronze-gold': '#8C7A4B',
+        'seal-red': '#8C171B',
+        'success': '#1E5631',
+        'on-success': '#FFFFFF',
+        'light-primary': '#062014',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C3528',
+        'light-on-primary-container': '#E2EFE7',
+        'light-secondary': '#6D5D31',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5DEA6',
+        'light-on-secondary-container': '#3C2F07',
+        'light-tertiary': '#8C171B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD7',
+        'light-on-tertiary-container': '#410004',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#162A20',
+        'light-on-background': '#F4F3F1',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1B',
+        'light-surface-variant': '#DEE4DE',
+        'light-on-surface-variant': '#424844',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C2C8C2',
+        'dark-primary': '#B1CDBB',
+        'dark-on-primary': '#1C3528',
+        'dark-primary-container': '#1C3528',
+        'dark-on-primary-container': '#E2EFE7',
+        'dark-secondary': '#DAC58F',
+        'dark-on-secondary': '#3C2F07',
+        'dark-secondary-container': '#54451B',
+        'dark-on-secondary-container': '#F5DEA6',
+        'dark-tertiary': '#FFB3AD',
+        'dark-on-tertiary': '#68000A',
+        'dark-tertiary-container': '#68000A',
+        'dark-on-tertiary-container': '#FFDAD7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#1A1C1B',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1B',
+        'dark-surface-container': '#1F201F',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#424844',
+        'dark-on-surface-variant': '#C2C8C2',
+        'dark-outline': '#8C928D',
+        'dark-outline-variant': '#424844',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Serif Thai"', 'sans-serif'],
+        'headline': ['"Noto Serif Thai"', 'sans-serif'],
+        'title': ['"Sarabun"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Sarabun"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .imperial-cloud-bg {
+      background-color: #162A20;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(122, 139, 124, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(140, 122, 75, 0.12) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='180' height='120' viewBox='0 0 180 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237A8B7C' stroke-opacity='0.18' stroke-width='1.4'%3E%3Cpath d='M18 42c8-10 24-10 32 0 6-4 16-2 19 5 8 1 13 9 10 16-3 7-11 10-18 8H24c-10 0-16-8-14-17 1-5 4-9 8-12z'/%3E%3Cpath d='M108 82c7-8 20-8 27 0 5-3 13-1 16 4 7 1 11 8 8 14-2 6-9 8-15 7h-31c-8 0-14-7-12-15 1-4 3-7 7-10z'/%3E%3Cpath d='M135 22c5-6 14-6 19 0 4-2 10-1 12 3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .paper-grain {
+      background-image: radial-gradient(rgba(140, 122, 75, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .seal-stamp {
+      transform: rotate(-5deg);
+      box-shadow: inset 0 0 0 2px #8C171B;
+    }
+  </style>
+</head>
+<body class="min-h-screen imperial-cloud-bg text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen py-gutter-lg px-gutter-md md:py-section md:px-gutter-xl flex flex-col items-center justify-start gap-gutter-lg">
+
+    <!-- Top Ceremonial Masthead (shared shell) -->
+    <header class="w-full max-w-4xl flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-jade-deep border border-bronze-gold text-light-on-primary-container">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราสำนักศึกษาหลวง" class="w-10 h-10 rounded-full object-cover border border-bronze-gold shrink-0" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-primary-container">สำนักศึกษาหลวง</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container">ประกาศผลสอบเลื่อนขั้นขุนนางระดับ 9</span>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-sm border border-bronze-gold bg-jade-field">
+        <span class="material-symbols-outlined text-light-secondary-container text-title-md" aria-hidden="true">verified</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary-container">เกณฑ์ผ่าน 11/15</span>
+      </div>
+    </header>
+
+    <!-- Main Xuan-Paper Certificate / Result Sheet -->
+    <main class="w-full max-w-4xl bg-light-surface paper-grain border-2 border-bronze-gold rounded-md p-gutter-lg md:p-gutter-xl shadow-lg">
+      <div class="border border-light-outline-variant rounded p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- Header: Emblem Banner + Decree Heading + Official Red Seal -->
+        <section class="flex flex-col md:flex-row items-center justify-between gap-gutter-lg pb-gutter-lg border-b border-light-outline-variant">
+          <div class="flex flex-col sm:flex-row items-center gap-gutter-lg text-center sm:text-left">
+            <div class="p-gutter-xs rounded bg-jade-field border border-bronze-gold shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1Ot_R0g7jfu-5AZq3DNz_oFXZM4158erQRuojkQTPJHAzRh4lI1d2LFlTB7we-WdCZqxIGVBCEOLWcrH_X-aReIpwZVrO7hzLatK2ukRGTiNntAhLc4IHbpsAsoxeCDh7zDAS8zWdz1dY3Okzhay-NQsBR1wjJNDlunC-n1bBG8SKbpUUqkL54EeXBqukNezNdzpCIo2x09xjHvZsVFLdLh3tDsjA6mVjSENp4h5rlQj6CuOThp9IvTL0_B-u1-kKDjxUyBjk0xmH" alt="ธงตราสำนักศึกษาหลวง Imperial Academy" class="w-28 md:w-32 h-auto object-contain rounded-sm" data-stitch-original-src="c4dd420eeee63081===../../images/imperial_academy_emblem_refined.jpg">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">ประกาศผลสอบสำนักศึกษาหลวง • เลขที่ กจ-0913</span>
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+                สอบผ่านเกณฑ์ขุนนางขั้น 9
+              </h1>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                ผู้เข้าสอบ: เจ้ากรมฝึกหัด หลี่เหวิน
+              </p>
+            </div>
+          </div>
+
+          <!-- Official Academy Circular Seal + Cinnabar Stamp -->
+          <div class="flex flex-col items-center gap-gutter-sm shrink-0">
+            <div class="seal-stamp px-gutter-lg py-gutter-sm rounded border-2 border-light-tertiary text-light-tertiary flex flex-col items-center justify-center bg-light-surface">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md">สอบผ่าน</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ตราสำนักศึกษาหลวง</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราประทับอักษร 學" class="w-6 h-6 rounded-full object-cover border border-bronze-gold" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ประทับตรารับรองแล้ว</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Score & Promotion Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">คะแนนสอบที่ทำได้</span>
+            <span data-design-text-token="display-lg" class="font-mono text-display-lg-mobile md:text-display-lg text-light-primary tabular-nums">13 / 15</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">คิดเป็นร้อยละ 86.7</span>
+          </div>
+
+          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">เกณฑ์ผ่านที่กำหนด</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">11+ คะแนน</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">จากทั้งหมด 15 ข้อ</span>
+          </div>
+
+          <div class="p-gutter-md rounded bg-light-secondary-container border border-bronze-gold flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">ผลการแต่งตั้ง</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-secondary-container">ขุนนางขั้น 9 (จิ่วผิ่น)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">มีสิทธิ์รับตราตั้งประจำตำแหน่ง</span>
+          </div>
+        </section>
+
+        <!-- Imperial Decree Plaque -->
+        <section class="p-gutter-lg rounded bg-light-surface-container-low border border-bronze-gold flex flex-col sm:flex-row items-start sm:items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA1ktKcdDmio8raYcTC2h_K1BD5UsxUzuF830YtzDxsEezCTBJQQWQssfRiIA09Eycj0cUuKG0E5y6hpXQc_D-C_aCuRpgZvKxn6WRn1IIDz5hN8DNMtPWPxWlg-8TQn4SKyOP_NyFPm2yAoC6hqHwq22SnpAzvhBVrf45ehqoiIt_Sr2a_N00xzdwO4wBh7zGphvLqGPzReooXtovsjCM-5e-zxn7_yxfGt-B73yyR0DRzxJsdVV-7ACG-QcrjucoaB2r7UYQz" alt="ตราสำนักศึกษาหลวง" class="w-14 h-14 rounded-full object-cover border-2 border-bronze-gold shrink-0" data-stitch-original-src="78961e6005ef7ae5===../../images/imperial_academy_seal_refined.jpg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">คำรับรองจากสำนักศึกษาหลวง</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              ด้วยผู้เข้าสอบมีความรู้ความเข้าใจในระเบียบราชสำนัก จรรยาบรรณขุนนาง และหลักธรรมเนียมการปกครองครบถ้วนตามเกณฑ์ จึงเห็นสมควรประทับตราสำนักศึกษาหลวง เพื่อเลื่อนขั้นเป็นขุนนางขั้น 9 สืบไป
+            </p>
+          </div>
+        </section>
+
+        <!-- Action Row -->
+        <section class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+          <button id="btn-toggle-breakdown" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span id="btn-toggle-text" data-design-text-token="label-lg">ดูคะแนนรายหมวด</span>
+          </button>
+
+          <a href="../imperial-academy-exam/ImperialAcademyExam.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary border border-bronze-gold font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze-gold">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg">ทำแบบทดสอบใหม่อีกครั้ง</span>
+          </a>
+        </section>
+
+        <!-- Toggleable Score Breakdown -->
+        <section id="score-breakdown" hidden class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">สรุปผลการตรวจกระดาษคำตอบ (13 / 15 ข้อ)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-sm">
+            <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ข้อ 1–5: โครงสร้างสำนักหลวง</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm">5 / 5</span>
+            </div>
+            <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ข้อ 6–10: ระบบกองธงและวุฒิ</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm">4 / 5</span>
+            </div>
+            <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ข้อ 11–15: จรรยาบรรณขุนนาง</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm">4 / 5</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Subtle Footer (shared shell) -->
+    <footer class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-gutter-sm px-gutter-sm text-light-on-background">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">สำนักศึกษาหลวง • ระบบทดสอบเลื่อนขั้นขุนนางขั้น 9</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">แบบทดสอบ 15 ข้อ • เกณฑ์ผ่าน 11 คะแนน</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('btn-toggle-breakdown');
+      const text = document.getElementById('btn-toggle-text');
+      const panel = document.getElementById('score-breakdown');
+
+      btn.addEventListener('click', () => {
+        const isHidden = panel.hidden;
+        panel.hidden = !isHidden;
+        text.textContent = isHidden ? 'ซ่อนคะแนนรายหมวด' : 'ดูคะแนนรายหมวด';
+      });
+    })();
+  </script>
+
+
+</body></html>
